@@ -10,6 +10,7 @@ import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
 import { Page } from '@licoreria/ui-compounds/page';
+import { SearchBar } from '@licoreria/ui-compounds/search-bar';
 import { PrimaryButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
@@ -136,12 +137,13 @@ const ProductPicker = () => {
     <Card.Root>
       <Card.Title>{t('products')}</Card.Title>
       <Card.Body>
-        <Form.Root label={t('search')} onSubmit={submitSearch}>
-          <TextField label={t('search')} value={draft} onChange={(event) => setDraft(event.target.value)} />
-          <Form.Actions>
-            <PrimaryButton type="submit">{t('searchSubmit')}</PrimaryButton>
-          </Form.Actions>
-        </Form.Root>
+        <SearchBar
+          label={t('search')}
+          submitLabel={t('searchSubmit')}
+          value={draft}
+          onChange={setDraft}
+          onSubmit={submitSearch}
+        />
         {searching && <InfoMessage>{t('searching')}</InfoMessage>}
         {searchFailed && <ErrorMessage>{t('searchFailed')}</ErrorMessage>}
         {!searching && !searchFailed && results.length === 0 && <InfoMessage>{t('noResults')}</InfoMessage>}

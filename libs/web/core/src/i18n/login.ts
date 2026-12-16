@@ -1,5 +1,9 @@
 export const loginMessages = {
-  title: 'Inventario Licorería',
+  title: 'Bienvenido',
+  brand: 'Licorería',
+  season: 'Felices fiestas',
+  tagline: 'Ventas, inventario y compras de la tienda en un solo lugar.',
+  photoCredit: 'Foto: Stefan Giesbert, CC BY-SA 4.0',
   subtitle: 'Ingresa con tu usuario',
   username: 'Usuario',
   password: 'Contraseña',

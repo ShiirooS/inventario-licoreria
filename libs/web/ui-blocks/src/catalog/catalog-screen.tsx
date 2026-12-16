@@ -11,6 +11,8 @@ import {
   useUpdateProduct,
 } from '@licoreria/hooks/catalog/use-catalog';
 import { Card } from '@licoreria/ui-compounds/card';
+import { SearchBar } from '@licoreria/ui-compounds/search-bar';
+import { NeutralBadge } from '@licoreria/ui-primitives/badges';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
 import { DangerButton, PrimaryButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
@@ -210,7 +212,7 @@ const Provider = ({ t, children }: ProviderProps) => {
   );
 };
 
-const Root = ({ children }: { children: ReactNode }) => <main className="catalog">{children}</main>;
+const Root = ({ children }: { children: ReactNode }) => <div className="page">{children}</div>;
 
 const Header = () => {
   const { t, isAdmin, openCreate } = useCatalogScreen();
@@ -225,19 +227,13 @@ const Header = () => {
 const Filters = () => {
   const { t, search, setSearch, submitSearch } = useCatalogScreen();
   return (
-    <Form.Root label={t('searchLabel')} onSubmit={submitSearch}>
-      <Form.Fields>
-        <TextField
-          label={t('search')}
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </Form.Fields>
-      <Form.Actions>
-        <PrimaryButton type="submit">{t('searchSubmit')}</PrimaryButton>
-      </Form.Actions>
-    </Form.Root>
+    <SearchBar
+      label={t('search')}
+      submitLabel={t('searchSubmit')}
+      value={search}
+      onChange={setSearch}
+      onSubmit={submitSearch}
+    />
   );
 };
 
@@ -301,11 +297,13 @@ const Table = () => {
             <DataTable.Row key={product.id}>
               <DataTable.Cell>{product.barcode}</DataTable.Cell>
               <DataTable.Cell>{product.name}</DataTable.Cell>
-              <DataTable.Cell>{product.category.name}</DataTable.Cell>
+              <DataTable.Cell>
+                <NeutralBadge>{product.category.name}</NeutralBadge>
+              </DataTable.Cell>
               <DataTable.NumberCell>{product.volumeMl}</DataTable.NumberCell>
               <DataTable.NumberCell>{product.abv}</DataTable.NumberCell>
               <DataTable.NumberCell>{formatMoney(product.priceCents)}</DataTable.NumberCell>
-              <DataTable.NumberCell>{product.taxRate}</DataTable.NumberCell>
+              <DataTable.NumberCell>{`${product.taxRate} %`}</DataTable.NumberCell>
               {isAdmin && (
                 <DataTable.Cell>
                   <RowActions product={product} />

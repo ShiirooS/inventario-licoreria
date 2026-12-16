@@ -12,8 +12,12 @@ const renderLogin = (onSuccess = jest.fn()) => {
     <QueryProvider>
       <LoginScreen.Provider t={createTranslate(loginMessages)} onSuccess={onSuccess}>
         <LoginScreen.Root>
-          <LoginScreen.Header />
-          <LoginScreen.Credentials />
+          <LoginScreen.Christmas />
+          <LoginScreen.Welcome />
+          <LoginScreen.Panel>
+            <LoginScreen.Header />
+            <LoginScreen.Credentials />
+          </LoginScreen.Panel>
         </LoginScreen.Root>
       </LoginScreen.Provider>
     </QueryProvider>,

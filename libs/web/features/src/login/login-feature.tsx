@@ -12,8 +12,12 @@ export const LoginFeature = () => {
   return (
     <LoginScreen.Provider t={t} onSuccess={() => router.replace('/')}>
       <LoginScreen.Root>
-        <LoginScreen.Header />
-        <LoginScreen.Credentials />
+        <LoginScreen.Christmas />
+        <LoginScreen.Welcome />
+        <LoginScreen.Panel>
+          <LoginScreen.Header />
+          <LoginScreen.Credentials />
+        </LoginScreen.Panel>
       </LoginScreen.Root>
     </LoginScreen.Provider>
   );

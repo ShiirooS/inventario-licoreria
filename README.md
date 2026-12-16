@@ -70,3 +70,7 @@ specs                   Especificaciones
 | [feature-flags](specs/feature-flags.md) | Apagar módulos |
 | [agents](specs/agents.md) | Roles de los agentes |
 | [ai-log](specs/ai-log.md) | AI Development Log |
+
+## Créditos
+
+Foto del login: [Backbar with various bottles](https://commons.wikimedia.org/wiki/File:Backbar_with_various_bottles.jpg), de Stefan Giesbert, licencia CC BY-SA 4.0.

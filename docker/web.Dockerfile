@@ -19,6 +19,7 @@ ENV NODE_ENV=production \
 WORKDIR /app
 # Standalone output keeps apps/web/server.js relative to the workspace root (outputFileTracingRoot).
 COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./
+COPY --from=build --chown=node:node /app/apps/web/public ./apps/web/public
 COPY --from=build --chown=node:node /app/apps/web/.next/static ./apps/web/.next/static
 USER node
 EXPOSE 3000

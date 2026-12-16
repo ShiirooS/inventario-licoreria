@@ -5,6 +5,7 @@ import { Card } from '@licoreria/ui-compounds/card';
 import { Form } from '@licoreria/ui-compounds/form';
 import { PrimaryButton } from '@licoreria/ui-primitives/buttons';
 import { TextField } from '@licoreria/ui-primitives/fields';
+import { Snowfall, StringLights } from '@licoreria/ui-primitives/festive';
 import { ErrorMessage } from '@licoreria/ui-primitives/messages';
 
 interface LoginContextValue {
@@ -49,9 +50,33 @@ const Provider = ({ t, onSuccess, children }: ProviderProps) => {
 };
 
 const Root = ({ children }: { children: ReactNode }) => (
-  <main className="login">
+  <main className="login">{children}</main>
+);
+
+const Panel = ({ children }: { children: ReactNode }) => (
+  <div className="login-panel">
     <Card.Root>{children}</Card.Root>
-  </main>
+  </div>
+);
+
+const Welcome = () => {
+  const { t } = useLoginScreen();
+  return (
+    <section className="login-welcome">
+      <p className="login-season">{t('season')}</p>
+      <p className="login-brand">{t('brand')}</p>
+      <p>{t('tagline')}</p>
+      <a href="https://commons.wikimedia.org/wiki/File:Backbar_with_various_bottles.jpg">{t('photoCredit')}</a>
+    </section>
+  );
+};
+
+/** Seasonal decoration: remove it from the feature when the holidays end. */
+const Christmas = () => (
+  <>
+    <Snowfall />
+    <StringLights />
+  </>
 );
 
 const Header = () => {
@@ -93,4 +118,4 @@ const Credentials = () => {
   );
 };
 
-export const LoginScreen = { Provider, Root, Header, Credentials };
+export const LoginScreen = { Provider, Root, Christmas, Welcome, Panel, Header, Credentials };

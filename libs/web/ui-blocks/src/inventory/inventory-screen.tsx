@@ -97,6 +97,11 @@ const LowStockFilter = () => {
 
 const StockRow = ({ item }: { item: StockItem }) => {
   const { t, canAdjust, select } = useInventoryScreen();
+  const open = () => {
+    select(item.productId);
+    // The detail opens above the table.
+    document.documentElement.scrollTop = 0;
+  };
   return (
     <DataTable.Row>
       <DataTable.Cell>{item.productName}</DataTable.Cell>
@@ -108,7 +113,7 @@ const StockRow = ({ item }: { item: StockItem }) => {
       </DataTable.Cell>
       {canAdjust && (
         <DataTable.Cell>
-          <SecondaryButton onClick={() => select(item.productId)}>{t('select')}</SecondaryButton>
+          <SecondaryButton onClick={open}>{t('select')}</SecondaryButton>
         </DataTable.Cell>
       )}
     </DataTable.Row>

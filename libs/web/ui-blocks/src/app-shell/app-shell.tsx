@@ -5,6 +5,8 @@ import { routeAccess, visibleNavigation } from '@licoreria/core/constants/naviga
 import type { Translate } from '@licoreria/core/i18n/translate';
 import { useFlags, useLogout, useSession } from '@licoreria/hooks/session/use-session';
 import { SecondaryButton } from '@licoreria/ui-primitives/buttons';
+import { StringLights } from '@licoreria/ui-primitives/festive';
+import { NavIcon } from '@licoreria/ui-primitives/nav-icon';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 
 interface ShellContextValue {
@@ -60,6 +62,7 @@ const Sidebar = ({ children }: { children: ReactNode }) => {
   const { t } = useShell();
   return (
     <aside className="sidebar">
+      <StringLights />
       <strong className="brand">{t('brand')}</strong>
       {children}
     </aside>
@@ -81,6 +84,7 @@ const Navigation = () => {
             onNavigate(href);
           }}
         >
+          <NavIcon href={href} />
           {t(labelKey)}
         </a>
       ))}

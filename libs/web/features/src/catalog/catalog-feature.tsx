@@ -12,8 +12,8 @@ export const CatalogFeature = () => {
       <CatalogScreen.Root>
         <CatalogScreen.Header />
         <CatalogScreen.Filters />
-        <CatalogScreen.Table />
         <CatalogScreen.Editor />
+        <CatalogScreen.Table />
       </CatalogScreen.Root>
     </CatalogScreen.Provider>
   );
