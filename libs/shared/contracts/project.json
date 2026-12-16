@@ -1,0 +1,12 @@
+{
+  "name": "contracts",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/contracts/src",
+  "tags": ["type:contracts"],
+  "targets": {
+    "lint": { "command": "eslint libs/shared/contracts --max-warnings=0 --no-error-on-unmatched-pattern" },
+    "test": { "command": "jest -c libs/shared/contracts/jest.config.js --passWithNoTests" },
+    "typecheck": { "command": "tsc --noEmit -p libs/shared/contracts/tsconfig.json" }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "web-hooks",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/web/hooks/src",
+  "tags": ["type:hooks"],
+  "targets": {
+    "lint": { "command": "eslint libs/web/hooks --max-warnings=0 --no-error-on-unmatched-pattern" },
+    "test": { "command": "jest -c libs/web/hooks/jest.config.js --passWithNoTests" },
+    "typecheck": { "command": "tsc --noEmit -p libs/web/hooks/tsconfig.json" }
+  }
+}

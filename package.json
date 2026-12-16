@@ -1,0 +1,17 @@
+{
+  "name": "inventario-licoreria",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "lint": "nx run-many -t lint",
+    "test": "nx run-many -t test",
+    "build": "nx run-many -t build",
+    "e2e": "nx run api:e2e",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "prisma db seed"
+  },
+  "prisma": { "schema": "prisma/schema.prisma", "seed": "tsx prisma/seed.ts" }
+}

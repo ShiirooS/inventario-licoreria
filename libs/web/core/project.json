@@ -1,0 +1,12 @@
+{
+  "name": "web-core",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/web/core/src",
+  "tags": ["type:core"],
+  "targets": {
+    "lint": { "command": "eslint libs/web/core --max-warnings=0 --no-error-on-unmatched-pattern" },
+    "test": { "command": "jest -c libs/web/core/jest.config.js --passWithNoTests" },
+    "typecheck": { "command": "tsc --noEmit -p libs/web/core/tsconfig.json" }
+  }
+}

@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.next/
+.nx/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.local
+.worktrees/
+
+# Claude Code: only roles and skills are versioned, never local session data
+.claude/*
+!.claude/agents/
+!.claude/skills/
+
+# Course handout (not ours to redistribute)
+*.pdf

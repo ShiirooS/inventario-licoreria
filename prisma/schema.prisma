@@ -1,0 +1,163 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  CASHIER
+  WAREHOUSE
+}
+
+enum MovementType {
+  ENTRY
+  SALE
+  WASTE
+  ADJUSTMENT
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  YAPPY
+}
+
+model User {
+  id           String          @id @default(uuid())
+  username     String          @unique
+  fullName     String
+  passwordHash String
+  role         Role
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  movements    StockMovement[]
+  sales        Sale[]
+  auditLogs    AuditLog[]
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  products Product[]
+}
+
+model Product {
+  id           String          @id @default(uuid())
+  barcode      String          @unique
+  name         String
+  categoryId   String
+  category     Category        @relation(fields: [categoryId], references: [id])
+  volumeMl     Int
+  abv          Float
+  priceCents   Int
+  taxRate      Int             @default(10)
+  unitsPerCase Int             @default(12)
+  minStock     Int             @default(0)
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  lots         Lot[]
+  movements    StockMovement[]
+  saleItems    SaleItem[]
+
+  @@index([name])
+  @@index([categoryId])
+}
+
+model Supplier {
+  id    String  @id @default(uuid())
+  name  String  @unique
+  ruc   String?
+  phone String?
+  lots  Lot[]
+}
+
+/// One received batch. Stock on hand is the sum of quantityRemaining.
+model Lot {
+  id                String          @id @default(uuid())
+  productId         String
+  product           Product         @relation(fields: [productId], references: [id])
+  supplierId        String?
+  supplier          Supplier?       @relation(fields: [supplierId], references: [id])
+  lotCode           String
+  quantityReceived  Int
+  quantityRemaining Int
+  unitCostCents     Int
+  expiresAt         DateTime?
+  receivedAt        DateTime        @default(now())
+  movements         StockMovement[]
+
+  @@unique([productId, lotCode])
+  @@index([productId, receivedAt])
+  @@index([expiresAt])
+}
+
+/// Kardex. Append-only: rows are never updated or deleted.
+model StockMovement {
+  id           String       @id @default(uuid())
+  productId    String
+  product      Product      @relation(fields: [productId], references: [id])
+  lotId        String
+  lot          Lot          @relation(fields: [lotId], references: [id])
+  type         MovementType
+  quantity     Int
+  balanceAfter Int
+  reason       String?
+  saleId       String?
+  sale         Sale?        @relation(fields: [saleId], references: [id])
+  userId       String
+  user         User         @relation(fields: [userId], references: [id])
+  createdAt    DateTime     @default(now())
+
+  @@index([productId, createdAt])
+}
+
+model Sale {
+  id            String          @id @default(uuid())
+  number        Int             @unique @default(autoincrement())
+  userId        String
+  user          User            @relation(fields: [userId], references: [id])
+  paymentMethod PaymentMethod
+  ageConfirmed  Boolean
+  subtotalCents Int
+  taxCents      Int
+  totalCents    Int
+  createdAt     DateTime        @default(now())
+  items         SaleItem[]
+  movements     StockMovement[]
+
+  @@index([createdAt])
+}
+
+model SaleItem {
+  id             String  @id @default(uuid())
+  saleId         String
+  sale           Sale    @relation(fields: [saleId], references: [id])
+  productId      String
+  product        Product @relation(fields: [productId], references: [id])
+  quantity       Int
+  unitPriceCents Int
+  taxCents       Int
+  subtotalCents  Int
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String
+  detail    Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
