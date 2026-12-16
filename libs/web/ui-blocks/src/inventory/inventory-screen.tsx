@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useState, type ReactNode } from 'react';
 import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
 import type { ApiFailure } from '@licoreria/core/http/api-failure';
+import { expiresSoon } from '@licoreria/core/format/expiry';
 import { formatDateTime, formatDay } from '@licoreria/core/format/format';
 import type { Translate } from '@licoreria/core/i18n/translate';
 import { STOCK_UNITS, type CreateAdjustmentRequest, type StockItem, type StockMovement, type StockUnit } from '@licoreria/contracts/inventory';
@@ -10,10 +11,14 @@ import { useSession } from '@licoreria/hooks/session/use-session';
 import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
+import { Drawer } from '@licoreria/ui-compounds/overlay';
 import { Page } from '@licoreria/ui-compounds/page';
+import { Stat } from '@licoreria/ui-compounds/stat';
 import { SuccessBadge, WarningBadge } from '@licoreria/ui-primitives/badges';
 import { PrimaryButton, RowButton } from '@licoreria/ui-primitives/buttons';
 import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
+import { LevelBar } from '@licoreria/ui-primitives/level-bar';
+import { ProductLabel } from '@licoreria/ui-primitives/media';
 import { ErrorMessage, InfoMessage, SuccessMessage } from '@licoreria/ui-primitives/messages';
 import { Paging } from '../paging/paging';
 
@@ -25,7 +30,10 @@ interface InventoryContextValue {
   lowOnly: boolean;
   setLowOnly: (value: boolean) => void;
   stock: UseQueryResult<StockItem[], ApiFailure>;
+  allStock: StockItem[] | undefined;
   selected: StockItem | null;
+  detailOpen: boolean;
+  closeDetail: () => void;
   select: (productId: string) => void;
   canAdjust: boolean;
   movements: UseQueryResult<StockMovement[], ApiFailure>;
@@ -48,13 +56,21 @@ interface ProviderProps {
 const Provider = ({ t, children }: ProviderProps) => {
   const [lowOnly, setLowOnly] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
   const session = useSession();
   const stock = useStock(lowOnly);
-  const selected = stock.data?.find((item) => item.productId === selectedId) ?? null;
+  const allStock = useStock(false).data;
+  const selected = allStock?.find((item) => item.productId === selectedId) ?? null;
   const movements = useMovements(selected?.productId ?? null);
   const saveAdjustment = useCreateAdjustment();
   const role = session.data?.role;
   const canAdjust = role === 'ADMIN' || role === 'WAREHOUSE';
+
+  const select = (productId: string) => {
+    saveAdjustment.reset();
+    setSelectedId(productId);
+    setDetailOpen(true);
+  };
 
   return (
     <InventoryContext.Provider
@@ -64,7 +80,10 @@ const Provider = ({ t, children }: ProviderProps) => {
         setLowOnly,
         stock,
         selected: canAdjust ? selected : null,
-        select: setSelectedId,
+        detailOpen,
+        closeDetail: () => setDetailOpen(false),
+        allStock,
+        select,
         canAdjust,
         movements,
         saveAdjustment,
@@ -86,6 +105,63 @@ const Header = () => {
   );
 };
 
+const Stats = () => {
+  const { t, allStock } = useInventoryScreen();
+  if (!allStock) return null;
+  return (
+    <Stat.Group>
+      <Stat.Root>
+        <Stat.Mark name="box" />
+        <Stat.Label>{t('statProducts')}</Stat.Label>
+        <Stat.Value>{allStock.length}</Stat.Value>
+      </Stat.Root>
+      <Stat.Root>
+        <Stat.Mark name="layers" />
+        <Stat.Label>{t('statUnits')}</Stat.Label>
+        <Stat.Value>{allStock.reduce((sum, { stock }) => sum + stock, 0)}</Stat.Value>
+      </Stat.Root>
+      <Stat.Root>
+        <Stat.Mark name="alert" />
+        <Stat.Label>{t('statLow')}</Stat.Label>
+        <Stat.Value>{allStock.filter(({ low }) => low).length}</Stat.Value>
+      </Stat.Root>
+      <Stat.Root>
+        <Stat.Mark name="calendar" />
+        <Stat.Label>{t('statExpiring')}</Stat.Label>
+        <Stat.Value>{allStock.filter(({ nextExpiry }) => expiresSoon(nextExpiry)).length}</Stat.Value>
+      </Stat.Root>
+    </Stat.Group>
+  );
+};
+
+/** Everything about one product, in a panel beside the table. */
+const DetailDrawer = ({ children }: { children: ReactNode }) => {
+  const { t, selected, detailOpen, closeDetail } = useInventoryScreen();
+  if (!selected) return null;
+  return (
+    <Drawer open={detailOpen} title={selected.productName} closeLabel={t('close')} onClose={closeDetail}>
+      <Stat.Group>
+        <Stat.Root>
+          <Stat.Mark name="layers" />
+          <Stat.Label>{t('stock')}</Stat.Label>
+          <Stat.Value>{selected.stock}</Stat.Value>
+        </Stat.Root>
+        <Stat.Root>
+          <Stat.Mark name="alert" />
+          <Stat.Label>{t('minimum')}</Stat.Label>
+          <Stat.Value>{selected.minStock}</Stat.Value>
+        </Stat.Root>
+        <Stat.Root>
+          <Stat.Mark name="calendar" />
+          <Stat.Label>{t('nextExpiry')}</Stat.Label>
+          <Stat.Value>{formatDay(selected.nextExpiry)}</Stat.Value>
+        </Stat.Root>
+      </Stat.Group>
+      <Fragment key={selected.productId}>{children}</Fragment>
+    </Drawer>
+  );
+};
+
 const LowStockFilter = () => {
   const { t, lowOnly, setLowOnly } = useInventoryScreen();
   return (
@@ -101,23 +177,23 @@ const LowStockFilter = () => {
 
 const StockRow = ({ item }: { item: StockItem }) => {
   const { t, canAdjust, select } = useInventoryScreen();
-  const open = () => {
-    select(item.productId);
-    // The detail opens above the table.
-    document.documentElement.scrollTop = 0;
-  };
   return (
     <DataTable.Row>
-      <DataTable.Cell label={t('product')}>{item.productName}</DataTable.Cell>
+      <DataTable.Cell label={t('product')}>
+        <ProductLabel>{item.productName}</ProductLabel>
+      </DataTable.Cell>
       <DataTable.NumberCell label={t('stock')}>{item.stock}</DataTable.NumberCell>
       <DataTable.NumberCell label={t('minimum')}>{item.minStock}</DataTable.NumberCell>
+      <DataTable.Cell label={t('level')}>
+        <LevelBar value={item.stock} minimum={item.minStock} label={`${item.stock} ${t('levelOf')} ${item.minStock}`} />
+      </DataTable.Cell>
       <DataTable.CodeCell label={t('nextExpiry')}>{formatDay(item.nextExpiry)}</DataTable.CodeCell>
       <DataTable.Cell label={t('status')}>
         {item.low ? <WarningBadge>{t('lowStock')}</WarningBadge> : <SuccessBadge>{t('inStock')}</SuccessBadge>}
       </DataTable.Cell>
       {canAdjust && (
         <DataTable.Cell>
-          <RowButton onClick={open}>{t('select')}</RowButton>
+          <RowButton onClick={() => select(item.productId)}>{t('select')}</RowButton>
         </DataTable.Cell>
       )}
     </DataTable.Row>
@@ -137,7 +213,8 @@ const StockTable = () => {
           <DataTable.HeadCell>{t('product')}</DataTable.HeadCell>
           <DataTable.NumberHeadCell>{t('stock')}</DataTable.NumberHeadCell>
           <DataTable.NumberHeadCell>{t('minimum')}</DataTable.NumberHeadCell>
-          <DataTable.HeadCell>{t('nextExpiry')}</DataTable.HeadCell>
+          <DataTable.HeadCell>{t('level')}</DataTable.HeadCell>
+        <DataTable.HeadCell>{t('nextExpiry')}</DataTable.HeadCell>
           <DataTable.HeadCell>{t('status')}</DataTable.HeadCell>
           {canAdjust && <DataTable.HeadCell />}
         </DataTable.Head>
@@ -178,7 +255,7 @@ const AdjustmentForm = () => {
 
   return (
     <Card.Root>
-      <Card.Title>{`${t('adjustmentTitle')} · ${selected.productName}`}</Card.Title>
+      <Card.Title>{t('adjustmentTitle')}</Card.Title>
       <Card.Body>
         <Form.Root label={t('adjustmentTitle')} onSubmit={submit}>
           <Form.Fields>
@@ -269,10 +346,10 @@ const Kardex = () => {
   else body = <KardexTable key={selected.productId} movements={movements.data} />;
   return (
     <Card.Root>
-      <Card.Title>{`${t('kardexTitle')} · ${selected.productName}`}</Card.Title>
+      <Card.Title>{t('kardexTitle')}</Card.Title>
       <Card.Body>{body}</Card.Body>
     </Card.Root>
   );
 };
 
-export const InventoryScreen = { Provider, Root, Header, LowStockFilter, StockTable, AdjustmentForm, Kardex };
+export const InventoryScreen = { Provider, Root, Header, Stats, DetailDrawer, LowStockFilter, StockTable, AdjustmentForm, Kardex };

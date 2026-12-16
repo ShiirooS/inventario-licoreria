@@ -4,10 +4,12 @@ import type { Translate } from '@licoreria/core/i18n/translate';
 import { formatDay, formatMoney } from '@licoreria/core/format/format';
 import { useReportSummary } from '@licoreria/hooks/reports/use-reports';
 import { usePagedRows } from '@licoreria/hooks/paging/use-paged-rows';
+import { BarList } from '@licoreria/ui-compounds/bar-list';
 import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Page } from '@licoreria/ui-compounds/page';
 import { Stat } from '@licoreria/ui-compounds/stat';
+import { ProductLabel } from '@licoreria/ui-primitives/media';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 import { Paging } from '../paging/paging';
 
@@ -57,24 +59,83 @@ const Stats = () => {
   return (
     <Stat.Group>
       <Stat.Root>
+        <Stat.Mark name="money" />
         <Stat.Label>{t('salesToday')}</Stat.Label>
         <Stat.Value>{formatMoney(summary.salesTodayCents)}</Stat.Value>
       </Stat.Root>
       <Stat.Root>
+        <Stat.Mark name="receipt" />
         <Stat.Label>{t('salesCount')}</Stat.Label>
         <Stat.Value>{summary.salesTodayCount}</Stat.Value>
       </Stat.Root>
       <Stat.Root>
+        <Stat.Mark name="box" />
         <Stat.Label>{t('inventoryValue')}</Stat.Label>
         <Stat.Value>{formatMoney(summary.inventoryValueCents)}</Stat.Value>
       </Stat.Root>
       <Stat.Root>
+        <Stat.Mark name="alert" />
         <Stat.Label>{t('lowStockCount')}</Stat.Label>
         <Stat.Value>{summary.lowStock.length}</Stat.Value>
       </Stat.Root>
     </Stat.Group>
   );
 };
+
+const CHART_ROWS = 5;
+
+const RevenueChart = () => {
+  const { t, summary } = useReportsScreen();
+  const rows = [...(summary?.topProducts ?? [])].sort((a, b) => b.revenueCents - a.revenueCents);
+  return (
+    <Card.Root>
+      <Card.Title>{t('chartRevenue')}</Card.Title>
+      {rows.length === 0 && <InfoMessage>{t('noTopProducts')}</InfoMessage>}
+      <BarList.Root label={t('chartRevenue')}>
+        {rows.map((row) => (
+          <BarList.Item
+            key={row.productId}
+            name={row.productName}
+            value={row.revenueCents}
+            max={rows[0]?.revenueCents ?? 0}
+            display={formatMoney(row.revenueCents)}
+          />
+        ))}
+      </BarList.Root>
+    </Card.Root>
+  );
+};
+
+/** The most urgent products: a full bar means the minimum is covered. */
+const CoverageChart = () => {
+  const { t, summary } = useReportsScreen();
+  const coverage = (item: { stock: number; minStock: number }) => item.stock / Math.max(1, item.minStock);
+  const rows = [...(summary?.lowStock ?? [])].sort((a, b) => coverage(a) - coverage(b)).slice(0, CHART_ROWS);
+  return (
+    <Card.Root>
+      <Card.Title>{t('chartCoverage')}</Card.Title>
+      {rows.length === 0 && <InfoMessage>{t('noLowStock')}</InfoMessage>}
+      <BarList.Root label={t('chartCoverage')}>
+        {rows.map((item) => (
+          <BarList.Item
+            key={item.productId}
+            name={item.productName}
+            value={item.stock}
+            max={item.minStock}
+            display={`${item.stock} ${t('of')} ${item.minStock}`}
+          />
+        ))}
+      </BarList.Root>
+    </Card.Root>
+  );
+};
+
+const Charts = () => (
+  <Page.Halves>
+    <RevenueChart />
+    <CoverageChart />
+  </Page.Halves>
+);
 
 const TopProducts = () => {
   const { t, summary } = useReportsScreen();
@@ -95,7 +156,9 @@ const TopProducts = () => {
             <DataTable.Body>
               {summary.topProducts.map((row) => (
                 <DataTable.Row key={row.productId}>
-                  <DataTable.Cell label={t('product')}>{row.productName}</DataTable.Cell>
+                  <DataTable.Cell label={t('product')}>
+                    <ProductLabel>{row.productName}</ProductLabel>
+                  </DataTable.Cell>
                   <DataTable.NumberCell label={t('unitsSold')}>{row.unitsSold}</DataTable.NumberCell>
                   <DataTable.NumberCell label={t('revenue')}>{formatMoney(row.revenueCents)}</DataTable.NumberCell>
                 </DataTable.Row>
@@ -128,7 +191,9 @@ const LowStock = () => {
             <DataTable.Body>
               {rows.map((item) => (
                 <DataTable.Row key={item.productId}>
-                  <DataTable.Cell label={t('product')}>{item.productName}</DataTable.Cell>
+                  <DataTable.Cell label={t('product')}>
+                    <ProductLabel>{item.productName}</ProductLabel>
+                  </DataTable.Cell>
                   <DataTable.NumberCell label={t('stock')}>{item.stock}</DataTable.NumberCell>
                   <DataTable.NumberCell label={t('minStock')}>{item.minStock}</DataTable.NumberCell>
                 </DataTable.Row>
@@ -163,7 +228,9 @@ const ExpiringLots = () => {
             <DataTable.Body>
               {rows.map((lot) => (
                 <DataTable.Row key={`${lot.lotCode}-${lot.productName}`}>
-                  <DataTable.Cell label={t('product')}>{lot.productName}</DataTable.Cell>
+                  <DataTable.Cell label={t('product')}>
+                    <ProductLabel>{lot.productName}</ProductLabel>
+                  </DataTable.Cell>
                   <DataTable.CodeCell label={t('lot')}>{lot.lotCode}</DataTable.CodeCell>
                   <DataTable.NumberCell label={t('quantity')}>{lot.quantityRemaining}</DataTable.NumberCell>
                   <DataTable.NumberCell label={t('expires')}>{formatDay(lot.expiresAt)}</DataTable.NumberCell>
@@ -178,4 +245,4 @@ const ExpiringLots = () => {
   );
 };
 
-export const ReportsScreen = { Provider, Root, Header, Stats, TopProducts, LowStock, ExpiringLots };
+export const ReportsScreen = { Provider, Root, Header, Stats, Charts, TopProducts, LowStock, ExpiringLots };

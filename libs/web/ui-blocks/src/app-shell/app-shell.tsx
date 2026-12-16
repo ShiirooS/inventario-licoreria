@@ -87,9 +87,8 @@ const Root = ({ children }: { children: ReactNode }) => {
 
 const Sidebar = ({ children }: { children: ReactNode }) => {
   const { t, sidebarOpen, toggleSidebar } = useShell();
-  if (!sidebarOpen) return null;
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" inert={!sidebarOpen}>
       <StringLights />
       <div className="sidebar-top">
         <strong className="brand">{t('brand')}</strong>

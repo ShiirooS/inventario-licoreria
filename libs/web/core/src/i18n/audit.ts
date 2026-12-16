@@ -17,4 +17,10 @@ export const auditMessages = {
   'action.stock.waste': 'Merma',
   'action.stock.adjustment': 'Ajuste',
   'action.stock.entry': 'Entrada',
+  statMovements: 'Movimientos recientes',
+  statIn: 'Unidades que entraron',
+  statOut: 'Unidades que salieron',
+  statUsers: 'Usuarios con actividad',
+  chartByAction: 'Unidades movidas por tipo',
+  chartByUser: 'Movimientos por usuario',
 };

@@ -40,4 +40,11 @@ export const inventoryMessages = {
   'type.ADJUSTMENT': 'Ajuste',
   'unit.UNIT': 'Unidad',
   'unit.CASE': 'Caja',
+  close: 'Cerrar',
+  statProducts: 'Productos',
+  statUnits: 'Unidades en stock',
+  statLow: 'Con stock bajo',
+  statExpiring: 'Vencidos o por vencer (30 días)',
+  level: 'Nivel',
+  levelOf: 'unidades; mínimo',
 };

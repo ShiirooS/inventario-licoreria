@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { Product } from '@licoreria/contracts/catalog';
 import { ApiFailure } from '@licoreria/core/http/api-failure';
@@ -43,6 +43,7 @@ const renderPurchases = () => {
 };
 
 const fillForm = async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'Nueva compra' }));
   await screen.findByRole('option', { name: 'Distribuidora' });
   await screen.findByRole('option', { name: 'Ron Viejo' });
   await userEvent.selectOptions(screen.getByLabelText('Proveedor'), 's1');
@@ -67,6 +68,14 @@ describe('PurchasesScreen', () => {
       '/purchases/receipts',
       expect.objectContaining({ lotCode: 'L-1', quantity: 2, unit: 'CASE', unitCostCents: 1250 }),
     );
+  });
+
+  it('closes the panel and confirms after saving', async () => {
+    jest.spyOn(browserClient, 'post').mockResolvedValue({ data: {} });
+    renderPurchases();
+    await fillForm();
+    expect(await screen.findByText('Compra registrada. El stock ya está actualizado.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('shows the conflict when the lot already exists', async () => {

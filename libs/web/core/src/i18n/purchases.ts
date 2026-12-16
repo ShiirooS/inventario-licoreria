@@ -30,4 +30,10 @@ export const purchasesMessages = {
   noSuppliers: 'Primero registra un proveedor.',
   noProducts: 'No hay productos activos en el catálogo.',
   expiresCol: 'Vence',
+  close: 'Cerrar',
+  openForm: 'Nueva compra',
+  statReceipts: 'Compras recientes',
+  statUnits: 'Unidades recibidas',
+  statSpent: 'Inversión en compras',
+  statExpiring: 'Lotes vencidos o por vencer (30 días)',
 };

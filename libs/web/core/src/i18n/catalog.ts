@@ -38,4 +38,5 @@ export const catalogMessages = {
   invalidPrice: 'Ingresa un precio válido, por ejemplo 12.50',
   save: 'Guardar',
   saving: 'Guardando…',
+  close: 'Cerrar',
 };

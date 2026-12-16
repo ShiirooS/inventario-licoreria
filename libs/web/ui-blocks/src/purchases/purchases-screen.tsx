@@ -3,15 +3,19 @@ import type { StockUnit } from '@licoreria/contracts/inventory';
 import type { Product } from '@licoreria/contracts/catalog';
 import type { Receipt, Supplier } from '@licoreria/contracts/purchases';
 import type { Translate } from '@licoreria/core/i18n/translate';
+import { expiresSoon } from '@licoreria/core/format/expiry';
 import { formatDay, formatDateTime, formatMoney, parseMoney } from '@licoreria/core/format/format';
 import { useActiveProducts, useCreateReceipt, useReceipts, useSuppliers } from '@licoreria/hooks/purchases/use-purchases';
 import { usePagedRows } from '@licoreria/hooks/paging/use-paged-rows';
 import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
+import { Drawer } from '@licoreria/ui-compounds/overlay';
 import { Page } from '@licoreria/ui-compounds/page';
+import { Stat } from '@licoreria/ui-compounds/stat';
 import { PrimaryButton } from '@licoreria/ui-primitives/buttons';
 import { SelectField, TextField } from '@licoreria/ui-primitives/fields';
+import { ProductLabel } from '@licoreria/ui-primitives/media';
 import { ErrorMessage, InfoMessage, SuccessMessage } from '@licoreria/ui-primitives/messages';
 import { Paging } from '../paging/paging';
 
@@ -40,6 +44,9 @@ interface PurchasesContextValue {
   form: ReceiptFormValues;
   update: <K extends keyof ReceiptFormValues>(key: K, value: ReceiptFormValues[K]) => void;
   submit: () => void;
+  formOpen: boolean;
+  openForm: () => void;
+  closeForm: () => void;
   pending: boolean;
   saved: boolean;
   errorText: string | null;
@@ -82,6 +89,7 @@ const Provider = ({ t, children }: ProviderProps) => {
   const [form, setForm] = useState<ReceiptFormValues>(emptyForm);
   const [localError, setLocalError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
   const suppliers = useSuppliers();
   const products = useActiveProducts();
   const receipts = useReceipts();
@@ -90,6 +98,13 @@ const Provider = ({ t, children }: ProviderProps) => {
   const update: PurchasesContextValue['update'] = (key, value) => {
     setSaved(false);
     setForm((previous) => ({ ...previous, [key]: value }));
+  };
+
+  const openForm = () => {
+    setSaved(false);
+    setLocalError(null);
+    create.reset();
+    setFormOpen(true);
   };
 
   const submit = () => {
@@ -101,6 +116,7 @@ const Provider = ({ t, children }: ProviderProps) => {
       onSuccess: () => {
         setForm(emptyForm);
         setSaved(true);
+        setFormOpen(false);
       },
     });
   };
@@ -114,6 +130,9 @@ const Provider = ({ t, children }: ProviderProps) => {
         form,
         update,
         submit,
+        formOpen,
+        openForm,
+        closeForm: () => setFormOpen(false),
         pending: create.isPending,
         saved,
         errorText: localError ?? serverError,
@@ -136,20 +155,53 @@ const Root = ({ children }: { children: ReactNode }) => (
 );
 
 const Header = () => {
-  const { t } = usePurchasesScreen();
+  const { t, openForm } = usePurchasesScreen();
   return (
     <Page.Header>
       <Page.Title>{t('title')}</Page.Title>
+      <PrimaryButton onClick={openForm}>{t('openForm')}</PrimaryButton>
     </Page.Header>
   );
 };
 
-const ReceiptForm = () => {
-  const { t, form, update, submit, pending, saved, errorText, suppliers, products } = usePurchasesScreen();
+const Stats = () => {
+  const { t, receipts } = usePurchasesScreen();
+  if (!receipts) return null;
+  const units = receipts.reduce((sum, { quantityReceived }) => sum + quantityReceived, 0);
+  const spentCents = receipts.reduce((sum, { quantityReceived, unitCostCents }) => sum + quantityReceived * unitCostCents, 0);
+  const expiring = receipts.filter(({ quantityRemaining, expiresAt }) => quantityRemaining > 0 && expiresSoon(expiresAt));
   return (
-    <Card.Root>
-      <Card.Title>{t('newReceipt')}</Card.Title>
-      <Card.Body>
+    <Stat.Group>
+      <Stat.Root>
+        <Stat.Mark name="truck" />
+        <Stat.Label>{t('statReceipts')}</Stat.Label>
+        <Stat.Value>{receipts.length}</Stat.Value>
+      </Stat.Root>
+      <Stat.Root>
+        <Stat.Mark name="layers" />
+        <Stat.Label>{t('statUnits')}</Stat.Label>
+        <Stat.Value>{units}</Stat.Value>
+      </Stat.Root>
+      <Stat.Root>
+        <Stat.Mark name="money" />
+        <Stat.Label>{t('statSpent')}</Stat.Label>
+        <Stat.Value>{formatMoney(spentCents)}</Stat.Value>
+      </Stat.Root>
+      <Stat.Root>
+        <Stat.Mark name="calendar" />
+        <Stat.Label>{t('statExpiring')}</Stat.Label>
+        <Stat.Value>{expiring.length}</Stat.Value>
+      </Stat.Root>
+    </Stat.Group>
+  );
+};
+
+const ReceiptForm = () => {
+  const { t, form, update, submit, pending, saved, errorText, suppliers, products, formOpen, closeForm } = usePurchasesScreen();
+  return (
+    <>
+      {saved && <SuccessMessage>{t('saved')}</SuccessMessage>}
+      <Drawer open={formOpen} title={t('newReceipt')} closeLabel={t('close')} onClose={closeForm}>
         <Form.Root label={t('newReceipt')} onSubmit={submit}>
           <Form.Fields>
             <SelectField label={t('supplier')} value={form.supplierId} onChange={(e) => update('supplierId', e.target.value)}>
@@ -190,10 +242,9 @@ const ReceiptForm = () => {
             </Form.Actions>
           </Form.Fields>
           {errorText && <ErrorMessage>{errorText}</ErrorMessage>}
-          {saved && <SuccessMessage>{t('saved')}</SuccessMessage>}
         </Form.Root>
-      </Card.Body>
-    </Card.Root>
+      </Drawer>
+    </>
   );
 };
 
@@ -224,7 +275,9 @@ const ReceiptsTable = () => {
                 <DataTable.Row key={receipt.id}>
                   <DataTable.CodeCell label={t('receivedAt')}>{formatDateTime(receipt.receivedAt)}</DataTable.CodeCell>
                   <DataTable.Cell label={t('supplier')}>{receipt.supplierName}</DataTable.Cell>
-                  <DataTable.Cell label={t('product')}>{receipt.productName}</DataTable.Cell>
+                  <DataTable.Cell label={t('product')}>
+                    <ProductLabel>{receipt.productName}</ProductLabel>
+                  </DataTable.Cell>
                   <DataTable.CodeCell label={t('lotCode')}>{receipt.lotCode}</DataTable.CodeCell>
                   <DataTable.NumberCell label={t('quantity')}>{receipt.quantityReceived}</DataTable.NumberCell>
                   <DataTable.NumberCell label={t('remaining')}>{receipt.quantityRemaining}</DataTable.NumberCell>
@@ -241,4 +294,4 @@ const ReceiptsTable = () => {
   );
 };
 
-export const PurchasesScreen = { Provider, Root, Header, ReceiptForm, ReceiptsTable };
+export const PurchasesScreen = { Provider, Root, Header, Stats, ReceiptForm, ReceiptsTable };

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { SessionUser } from '@licoreria/contracts/auth';
 import type { StockItem } from '@licoreria/contracts/inventory';
@@ -41,8 +41,10 @@ const renderScreen = () => {
           <InventoryScreen.Header />
           <InventoryScreen.LowStockFilter />
           <InventoryScreen.StockTable />
-          <InventoryScreen.AdjustmentForm />
-          <InventoryScreen.Kardex />
+          <InventoryScreen.DetailDrawer>
+            <InventoryScreen.AdjustmentForm />
+            <InventoryScreen.Kardex />
+          </InventoryScreen.DetailDrawer>
         </InventoryScreen.Root>
       </InventoryScreen.Provider>
     </QueryProvider>,
@@ -61,6 +63,15 @@ describe('InventoryScreen', () => {
     renderScreen();
     await screen.findByText('Ron añejo');
     expect(screen.queryByRole('button', { name: 'Seleccionar' })).not.toBeInTheDocument();
+  });
+
+  it('opens the product in a side panel and closes it', async () => {
+    mockApi('ADMIN');
+    renderScreen();
+    await userEvent.click(await screen.findByRole('button', { name: 'Seleccionar' }));
+    expect(screen.getByRole('dialog', { name: 'Ron añejo' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cerrar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
   it('sends a waste of one case with the right body', async () => {

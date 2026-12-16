@@ -11,6 +11,7 @@ export const PurchasesFeature = () => {
     <PurchasesScreen.Provider t={t}>
       <PurchasesScreen.Root>
         <PurchasesScreen.Header />
+        <PurchasesScreen.Stats />
         <PurchasesScreen.ReceiptForm />
         <PurchasesScreen.ReceiptsTable />
       </PurchasesScreen.Root>

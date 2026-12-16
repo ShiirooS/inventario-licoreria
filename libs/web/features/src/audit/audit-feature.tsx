@@ -11,6 +11,8 @@ export const AuditFeature = () => {
     <AuditScreen.Provider t={t}>
       <AuditScreen.Root>
         <AuditScreen.Header />
+        <AuditScreen.Stats />
+        <AuditScreen.Charts />
         <AuditScreen.Table />
       </AuditScreen.Root>
     </AuditScreen.Provider>

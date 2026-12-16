@@ -11,7 +11,7 @@ import {
   useProducts,
   useUpdateProduct,
 } from '@licoreria/hooks/catalog/use-catalog';
-import { Card } from '@licoreria/ui-compounds/card';
+import { Modal } from '@licoreria/ui-compounds/overlay';
 import { SearchBar } from '@licoreria/ui-compounds/search-bar';
 import { NeutralBadge } from '@licoreria/ui-primitives/badges';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
@@ -314,11 +314,10 @@ const NUMBER_LABEL_KEYS = NUMBER_FIELDS;
 const Editor = () => {
   const { t, isAdmin, editing, draft, setField, categories, save, closeEditor, saving, saveError } =
     useCatalogScreen();
-  if (!isAdmin || editing === null) return null;
+  const title = t(editing === 'new' ? 'editorCreate' : 'editorEdit');
   return (
-    <Card.Root>
-      <Card.Title>{t(editing === 'new' ? 'editorCreate' : 'editorEdit')}</Card.Title>
-      <Form.Root label={t(editing === 'new' ? 'editorCreate' : 'editorEdit')} onSubmit={save}>
+    <Modal open={isAdmin && editing !== null} title={title} closeLabel={t('close')} onClose={closeEditor}>
+      <Form.Root label={title} onSubmit={save}>
         <Form.Fields>
           <TextField
             label={t('fieldBarcode')}
@@ -366,7 +365,7 @@ const Editor = () => {
         </Form.Fields>
         {saveError && <ErrorMessage>{saveError}</ErrorMessage>}
       </Form.Root>
-    </Card.Root>
+    </Modal>
   );
 };
 

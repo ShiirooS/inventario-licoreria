@@ -2,7 +2,6 @@
 
 import { inventoryMessages } from '@licoreria/core/i18n/inventory';
 import { useTranslation } from '@licoreria/hooks/i18n/use-translation';
-import { Page } from '@licoreria/ui-compounds/page';
 import { InventoryScreen } from '@licoreria/ui-blocks/inventory/inventory-screen';
 
 export const InventoryFeature = () => {
@@ -12,10 +11,11 @@ export const InventoryFeature = () => {
     <InventoryScreen.Provider t={t}>
       <InventoryScreen.Root>
         <InventoryScreen.Header />
-        <Page.Columns>
-          <InventoryScreen.Kardex />
+        <InventoryScreen.Stats />
+        <InventoryScreen.DetailDrawer>
           <InventoryScreen.AdjustmentForm />
-        </Page.Columns>
+          <InventoryScreen.Kardex />
+        </InventoryScreen.DetailDrawer>
         <InventoryScreen.LowStockFilter />
         <InventoryScreen.StockTable />
       </InventoryScreen.Root>

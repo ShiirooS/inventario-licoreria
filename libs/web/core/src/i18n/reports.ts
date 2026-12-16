@@ -23,4 +23,6 @@ export const reportsMessages = {
   quantity: 'Cantidad',
   loading: 'Cargando reportes…',
   error: 'No pudimos cargar los reportes. Intenta de nuevo.',
+  chartRevenue: 'Ingresos por producto (30 días)',
+  chartCoverage: 'Stock frente al mínimo',
 };

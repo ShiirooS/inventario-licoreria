@@ -12,6 +12,7 @@ export const ReportsFeature = () => {
       <ReportsScreen.Root>
         <ReportsScreen.Header />
         <ReportsScreen.Stats />
+        <ReportsScreen.Charts />
         <ReportsScreen.TopProducts />
         <ReportsScreen.LowStock />
         <ReportsScreen.ExpiringLots />
