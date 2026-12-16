@@ -3,11 +3,13 @@ import type { ReportSummary } from '@licoreria/contracts/reports';
 import type { Translate } from '@licoreria/core/i18n/translate';
 import { formatDay, formatMoney } from '@licoreria/core/format/format';
 import { useReportSummary } from '@licoreria/hooks/reports/use-reports';
+import { usePagedRows } from '@licoreria/hooks/paging/use-paged-rows';
 import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Page } from '@licoreria/ui-compounds/page';
 import { Stat } from '@licoreria/ui-compounds/stat';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
+import { Paging } from '../paging/paging';
 
 interface ReportsContextValue {
   t: Translate;
@@ -93,9 +95,9 @@ const TopProducts = () => {
             <DataTable.Body>
               {summary.topProducts.map((row) => (
                 <DataTable.Row key={row.productId}>
-                  <DataTable.Cell>{row.productName}</DataTable.Cell>
-                  <DataTable.NumberCell>{row.unitsSold}</DataTable.NumberCell>
-                  <DataTable.NumberCell>{formatMoney(row.revenueCents)}</DataTable.NumberCell>
+                  <DataTable.Cell label={t('product')}>{row.productName}</DataTable.Cell>
+                  <DataTable.NumberCell label={t('unitsSold')}>{row.unitsSold}</DataTable.NumberCell>
+                  <DataTable.NumberCell label={t('revenue')}>{formatMoney(row.revenueCents)}</DataTable.NumberCell>
                 </DataTable.Row>
               ))}
             </DataTable.Body>
@@ -108,6 +110,7 @@ const TopProducts = () => {
 
 const LowStock = () => {
   const { t, summary } = useReportsScreen();
+  const { rows, ...paging } = usePagedRows(summary?.lowStock ?? []);
   if (!summary) return null;
   return (
     <Card.Root>
@@ -123,16 +126,17 @@ const LowStock = () => {
               <DataTable.NumberHeadCell>{t('minStock')}</DataTable.NumberHeadCell>
             </DataTable.Head>
             <DataTable.Body>
-              {summary.lowStock.map((item) => (
+              {rows.map((item) => (
                 <DataTable.Row key={item.productId}>
-                  <DataTable.Cell>{item.productName}</DataTable.Cell>
-                  <DataTable.NumberCell>{item.stock}</DataTable.NumberCell>
-                  <DataTable.NumberCell>{item.minStock}</DataTable.NumberCell>
+                  <DataTable.Cell label={t('product')}>{item.productName}</DataTable.Cell>
+                  <DataTable.NumberCell label={t('stock')}>{item.stock}</DataTable.NumberCell>
+                  <DataTable.NumberCell label={t('minStock')}>{item.minStock}</DataTable.NumberCell>
                 </DataTable.Row>
               ))}
             </DataTable.Body>
           </DataTable.Root>
         )}
+        <Paging t={t} {...paging} />
       </Card.Body>
     </Card.Root>
   );
@@ -140,6 +144,7 @@ const LowStock = () => {
 
 const ExpiringLots = () => {
   const { t, summary } = useReportsScreen();
+  const { rows, ...paging } = usePagedRows(summary?.expiringLots ?? []);
   if (!summary) return null;
   return (
     <Card.Root>
@@ -150,23 +155,24 @@ const ExpiringLots = () => {
         ) : (
           <DataTable.Root label={t('expiringLots')}>
             <DataTable.Head>
-              <DataTable.HeadCell>{t('lot')}</DataTable.HeadCell>
               <DataTable.HeadCell>{t('product')}</DataTable.HeadCell>
+              <DataTable.HeadCell>{t('lot')}</DataTable.HeadCell>
               <DataTable.NumberHeadCell>{t('quantity')}</DataTable.NumberHeadCell>
-              <DataTable.HeadCell>{t('expires')}</DataTable.HeadCell>
+              <DataTable.NumberHeadCell>{t('expires')}</DataTable.NumberHeadCell>
             </DataTable.Head>
             <DataTable.Body>
-              {summary.expiringLots.map((lot) => (
+              {rows.map((lot) => (
                 <DataTable.Row key={`${lot.lotCode}-${lot.productName}`}>
-                  <DataTable.Cell>{lot.lotCode}</DataTable.Cell>
-                  <DataTable.Cell>{lot.productName}</DataTable.Cell>
-                  <DataTable.NumberCell>{lot.quantityRemaining}</DataTable.NumberCell>
-                  <DataTable.Cell>{formatDay(lot.expiresAt)}</DataTable.Cell>
+                  <DataTable.Cell label={t('product')}>{lot.productName}</DataTable.Cell>
+                  <DataTable.CodeCell label={t('lot')}>{lot.lotCode}</DataTable.CodeCell>
+                  <DataTable.NumberCell label={t('quantity')}>{lot.quantityRemaining}</DataTable.NumberCell>
+                  <DataTable.NumberCell label={t('expires')}>{formatDay(lot.expiresAt)}</DataTable.NumberCell>
                 </DataTable.Row>
               ))}
             </DataTable.Body>
           </DataTable.Root>
         )}
+        <Paging t={t} {...paging} />
       </Card.Body>
     </Card.Root>
   );

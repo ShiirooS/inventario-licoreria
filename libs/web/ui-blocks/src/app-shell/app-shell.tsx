@@ -1,11 +1,13 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, type ReactNode } from 'react';
 import type { SessionUser } from '@licoreria/contracts/auth';
 import type { FlagMap } from '@licoreria/contracts/flags';
 import { routeAccess, visibleNavigation } from '@licoreria/core/constants/navigation';
 import type { Translate } from '@licoreria/core/i18n/translate';
+import { useSidebar } from '@licoreria/hooks/adapters/use-sidebar';
 import { useFlags, useLogout, useSession } from '@licoreria/hooks/session/use-session';
 import { SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { StringLights } from '@licoreria/ui-primitives/festive';
+import { MenuButton } from '@licoreria/ui-primitives/menu-button';
 import { NavIcon } from '@licoreria/ui-primitives/nav-icon';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 
@@ -16,6 +18,8 @@ interface ShellContextValue {
   pathname: string;
   onNavigate: (href: string) => void;
   logout: () => void;
+  sidebarOpen: boolean;
+  toggleSidebar: () => void;
 }
 
 const ShellContext = createContext<ShellContextValue | null>(null);
@@ -38,6 +42,15 @@ const Provider = ({ t, pathname, onNavigate, onSignedOut, children }: ProviderPr
   const session = useSession();
   const flags = useFlags();
   const { mutate: signOut } = useLogout();
+  const sidebar = useSidebar();
+  const { closeIfNarrow } = sidebar;
+  const navigate = useCallback(
+    (href: string) => {
+      closeIfNarrow();
+      onNavigate(href);
+    },
+    [closeIfNarrow, onNavigate],
+  );
   const failure = session.error ?? (flags.data ? null : flags.error);
   const signedOut = failure?.status === 401;
 
@@ -50,20 +63,38 @@ const Provider = ({ t, pathname, onNavigate, onSignedOut, children }: ProviderPr
 
   const logout = () => signOut(undefined, { onSettled: onSignedOut });
   return (
-    <ShellContext.Provider value={{ t, pathname, onNavigate, logout, user: session.data, flags: flags.data }}>
+    <ShellContext.Provider
+      value={{
+        t,
+        pathname,
+        onNavigate: navigate,
+        logout,
+        user: session.data,
+        flags: flags.data,
+        sidebarOpen: sidebar.open,
+        toggleSidebar: sidebar.toggle,
+      }}
+    >
       {children}
     </ShellContext.Provider>
   );
 };
 
-const Root = ({ children }: { children: ReactNode }) => <div className="shell">{children}</div>;
+const Root = ({ children }: { children: ReactNode }) => {
+  const { sidebarOpen } = useShell();
+  return <div className={sidebarOpen ? 'shell' : 'shell shell-wide'}>{children}</div>;
+};
 
 const Sidebar = ({ children }: { children: ReactNode }) => {
-  const { t } = useShell();
+  const { t, sidebarOpen, toggleSidebar } = useShell();
+  if (!sidebarOpen) return null;
   return (
     <aside className="sidebar">
       <StringLights />
-      <strong className="brand">{t('brand')}</strong>
+      <div className="sidebar-top">
+        <strong className="brand">{t('brand')}</strong>
+        <MenuButton label={t('hideMenu')} expanded onClick={toggleSidebar} />
+      </div>
       {children}
     </aside>
   );
@@ -104,9 +135,14 @@ const Account = () => {
 };
 
 const Content = ({ children }: { children: ReactNode }) => {
-  const { t, user, flags, pathname } = useShell();
+  const { t, user, flags, pathname, sidebarOpen, toggleSidebar } = useShell();
   const access = routeAccess(pathname, user.role, flags);
-  return <main className="content">{access === 'allowed' ? children : <InfoMessage>{t(access)}</InfoMessage>}</main>;
+  return (
+    <main className="content">
+      {!sidebarOpen && <MenuButton label={t('showMenu')} expanded={false} onClick={toggleSidebar} />}
+      {access === 'allowed' ? children : <InfoMessage>{t(access)}</InfoMessage>}
+    </main>
+  );
 };
 
 /** Sends the user to the first module they can use. */

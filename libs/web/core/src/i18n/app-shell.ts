@@ -7,6 +7,8 @@ export const appShellMessages = {
   'nav.reports': 'Reportes',
   'nav.audit': 'Auditoría',
   navigation: 'Menú principal',
+  hideMenu: 'Ocultar menú',
+  showMenu: 'Mostrar menú',
   logout: 'Salir',
   loading: 'Cargando…',
   'role.ADMIN': 'Administrador',

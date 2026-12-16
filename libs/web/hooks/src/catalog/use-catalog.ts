@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Category, CreateProductRequest, Product, ProductQuery, UpdateProductRequest } from '@licoreria/contracts/catalog';
 import type { Page } from '@licoreria/contracts/common';
 import { browserClient } from '@licoreria/core/http/browser-client';
@@ -9,6 +9,7 @@ export const useProducts = (query: ProductQuery) =>
   useQuery<Page<Product>>({
     queryKey: ['catalog', 'products', query],
     queryFn: () => get<Page<Product>>('/catalog/products', query),
+    placeholderData: keepPreviousData,
   });
 
 export const useCategories = () =>

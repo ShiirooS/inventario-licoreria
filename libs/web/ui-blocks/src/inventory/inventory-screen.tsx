@@ -5,6 +5,7 @@ import { formatDateTime, formatDay } from '@licoreria/core/format/format';
 import type { Translate } from '@licoreria/core/i18n/translate';
 import { STOCK_UNITS, type CreateAdjustmentRequest, type StockItem, type StockMovement, type StockUnit } from '@licoreria/contracts/inventory';
 import { useMovements, useCreateAdjustment, useStock } from '@licoreria/hooks/inventory/use-inventory';
+import { usePagedRows } from '@licoreria/hooks/paging/use-paged-rows';
 import { useSession } from '@licoreria/hooks/session/use-session';
 import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
@@ -14,6 +15,7 @@ import { SuccessBadge, WarningBadge } from '@licoreria/ui-primitives/badges';
 import { PrimaryButton, RowButton } from '@licoreria/ui-primitives/buttons';
 import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage, SuccessMessage } from '@licoreria/ui-primitives/messages';
+import { Paging } from '../paging/paging';
 
 type AdjustmentType = CreateAdjustmentRequest['type'];
 const ADJUSTMENT_TYPES: readonly AdjustmentType[] = ['WASTE', 'ADJUSTMENT'];
@@ -106,11 +108,11 @@ const StockRow = ({ item }: { item: StockItem }) => {
   };
   return (
     <DataTable.Row>
-      <DataTable.Cell>{item.productName}</DataTable.Cell>
-      <DataTable.NumberCell>{item.stock}</DataTable.NumberCell>
-      <DataTable.NumberCell>{item.minStock}</DataTable.NumberCell>
-      <DataTable.Cell>{formatDay(item.nextExpiry)}</DataTable.Cell>
-      <DataTable.Cell>
+      <DataTable.Cell label={t('product')}>{item.productName}</DataTable.Cell>
+      <DataTable.NumberCell label={t('stock')}>{item.stock}</DataTable.NumberCell>
+      <DataTable.NumberCell label={t('minimum')}>{item.minStock}</DataTable.NumberCell>
+      <DataTable.CodeCell label={t('nextExpiry')}>{formatDay(item.nextExpiry)}</DataTable.CodeCell>
+      <DataTable.Cell label={t('status')}>
         {item.low ? <WarningBadge>{t('lowStock')}</WarningBadge> : <SuccessBadge>{t('inStock')}</SuccessBadge>}
       </DataTable.Cell>
       {canAdjust && (
@@ -124,25 +126,29 @@ const StockRow = ({ item }: { item: StockItem }) => {
 
 const StockTable = () => {
   const { t, stock, canAdjust } = useInventoryScreen();
+  const { rows, ...paging } = usePagedRows(stock.data ?? []);
   if (stock.isPending) return <InfoMessage>{t('loading')}</InfoMessage>;
   if (stock.isError) return <ErrorMessage>{t('loadError')}</ErrorMessage>;
   if (stock.data.length === 0) return <InfoMessage>{t('empty')}</InfoMessage>;
   return (
-    <DataTable.Root label={t('title')}>
-      <DataTable.Head>
-        <DataTable.HeadCell>{t('product')}</DataTable.HeadCell>
-        <DataTable.NumberHeadCell>{t('stock')}</DataTable.NumberHeadCell>
-        <DataTable.NumberHeadCell>{t('minimum')}</DataTable.NumberHeadCell>
-        <DataTable.HeadCell>{t('nextExpiry')}</DataTable.HeadCell>
-        <DataTable.HeadCell>{t('status')}</DataTable.HeadCell>
-        {canAdjust && <DataTable.HeadCell />}
-      </DataTable.Head>
-      <DataTable.Body>
-        {stock.data.map((item) => (
-          <StockRow key={item.productId} item={item} />
-        ))}
-      </DataTable.Body>
-    </DataTable.Root>
+    <>
+      <DataTable.Root label={t('title')}>
+        <DataTable.Head>
+          <DataTable.HeadCell>{t('product')}</DataTable.HeadCell>
+          <DataTable.NumberHeadCell>{t('stock')}</DataTable.NumberHeadCell>
+          <DataTable.NumberHeadCell>{t('minimum')}</DataTable.NumberHeadCell>
+          <DataTable.HeadCell>{t('nextExpiry')}</DataTable.HeadCell>
+          <DataTable.HeadCell>{t('status')}</DataTable.HeadCell>
+          {canAdjust && <DataTable.HeadCell />}
+        </DataTable.Head>
+        <DataTable.Body>
+          {rows.map((item) => (
+            <StockRow key={item.productId} item={item} />
+          ))}
+        </DataTable.Body>
+      </DataTable.Root>
+      <Paging t={t} {...paging} />
+    </>
   );
 };
 
@@ -216,36 +222,40 @@ const MovementRow = ({ movement }: { movement: StockMovement }) => {
   const { t } = useInventoryScreen();
   return (
     <DataTable.Row>
-      <DataTable.Cell>{formatDateTime(movement.createdAt)}</DataTable.Cell>
-      <DataTable.Cell>{t(`type.${movement.type}`)}</DataTable.Cell>
-      <DataTable.Cell>{movement.lotCode}</DataTable.Cell>
-      <DataTable.NumberCell>{movement.quantity > 0 ? `+${movement.quantity}` : movement.quantity}</DataTable.NumberCell>
-      <DataTable.NumberCell>{movement.balanceAfter}</DataTable.NumberCell>
-      <DataTable.Cell>{movement.username}</DataTable.Cell>
-      <DataTable.Cell>{movement.reason ?? '—'}</DataTable.Cell>
+      <DataTable.Cell label={t('kardexDate')}>{formatDateTime(movement.createdAt)}</DataTable.Cell>
+      <DataTable.Cell label={t('kardexType')}>{t(`type.${movement.type}`)}</DataTable.Cell>
+      <DataTable.CodeCell label={t('lot')}>{movement.lotCode}</DataTable.CodeCell>
+      <DataTable.NumberCell label={t('kardexQuantity')}>{movement.quantity > 0 ? `+${movement.quantity}` : movement.quantity}</DataTable.NumberCell>
+      <DataTable.NumberCell label={t('balance')}>{movement.balanceAfter}</DataTable.NumberCell>
+      <DataTable.Cell label={t('user')}>{movement.username}</DataTable.Cell>
+      <DataTable.Cell label={t('kardexReason')}>{movement.reason ?? '—'}</DataTable.Cell>
     </DataTable.Row>
   );
 };
 
 const KardexTable = ({ movements }: { movements: StockMovement[] }) => {
   const { t } = useInventoryScreen();
+  const { rows, ...paging } = usePagedRows(movements);
   return (
-    <DataTable.Root label={t('kardexTitle')}>
-      <DataTable.Head>
-        <DataTable.HeadCell>{t('kardexDate')}</DataTable.HeadCell>
-        <DataTable.HeadCell>{t('kardexType')}</DataTable.HeadCell>
-        <DataTable.HeadCell>{t('lot')}</DataTable.HeadCell>
-        <DataTable.NumberHeadCell>{t('kardexQuantity')}</DataTable.NumberHeadCell>
-        <DataTable.NumberHeadCell>{t('balance')}</DataTable.NumberHeadCell>
-        <DataTable.HeadCell>{t('user')}</DataTable.HeadCell>
-        <DataTable.HeadCell>{t('kardexReason')}</DataTable.HeadCell>
-      </DataTable.Head>
-      <DataTable.Body>
-        {movements.map((movement) => (
-          <MovementRow key={movement.id} movement={movement} />
-        ))}
-      </DataTable.Body>
-    </DataTable.Root>
+    <>
+      <DataTable.Root label={t('kardexTitle')}>
+        <DataTable.Head>
+          <DataTable.HeadCell>{t('kardexDate')}</DataTable.HeadCell>
+          <DataTable.HeadCell>{t('kardexType')}</DataTable.HeadCell>
+          <DataTable.HeadCell>{t('lot')}</DataTable.HeadCell>
+          <DataTable.NumberHeadCell>{t('kardexQuantity')}</DataTable.NumberHeadCell>
+          <DataTable.NumberHeadCell>{t('balance')}</DataTable.NumberHeadCell>
+          <DataTable.HeadCell>{t('user')}</DataTable.HeadCell>
+          <DataTable.HeadCell>{t('kardexReason')}</DataTable.HeadCell>
+        </DataTable.Head>
+        <DataTable.Body>
+          {rows.map((movement) => (
+            <MovementRow key={movement.id} movement={movement} />
+          ))}
+        </DataTable.Body>
+      </DataTable.Root>
+      <Paging t={t} {...paging} />
+    </>
   );
 };
 
@@ -256,7 +266,7 @@ const Kardex = () => {
   if (movements.isPending) body = <InfoMessage>{t('loading')}</InfoMessage>;
   else if (movements.isError) body = <ErrorMessage>{t('kardexError')}</ErrorMessage>;
   else if (movements.data.length === 0) body = <InfoMessage>{t('kardexEmpty')}</InfoMessage>;
-  else body = <KardexTable movements={movements.data} />;
+  else body = <KardexTable key={selected.productId} movements={movements.data} />;
   return (
     <Card.Root>
       <Card.Title>{`${t('kardexTitle')} · ${selected.productName}`}</Card.Title>

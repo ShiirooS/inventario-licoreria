@@ -1,4 +1,7 @@
+import { pagingMessages } from './paging';
+
 export const catalogMessages = {
+  ...pagingMessages,
   title: 'Catálogo',
   searchLabel: 'Buscar productos',
   search: 'Buscar por nombre o código de barras',
@@ -6,12 +9,8 @@ export const catalogMessages = {
   newProduct: 'Nuevo producto',
   edit: 'Editar',
   deactivate: 'Desactivar',
-  confirmDeactivate: 'Confirmar desactivación',
+  confirmDeactivate: 'Sí, desactivar',
   cancel: 'Cancelar',
-  previous: 'Anterior',
-  next: 'Siguiente',
-  page: 'Página',
-  of: 'de',
   loading: 'Cargando productos…',
   empty: 'No hay productos para mostrar.',
   error: 'No pudimos cargar el catálogo. Intenta de nuevo.',

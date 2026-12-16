@@ -1,4 +1,7 @@
+import { pagingMessages } from './paging';
+
 export const auditMessages = {
+  ...pagingMessages,
   title: 'Auditoría',
   date: 'Fecha',
   user: 'Usuario',

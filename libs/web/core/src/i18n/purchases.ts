@@ -1,4 +1,7 @@
+import { pagingMessages } from './paging';
+
 export const purchasesMessages = {
+  ...pagingMessages,
   title: 'Compras',
   newReceipt: 'Registrar entrada de compra',
   supplier: 'Proveedor',

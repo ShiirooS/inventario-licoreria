@@ -22,7 +22,22 @@ const NumberHeadCell = ({ children }: Slot) => (
 );
 const Body = ({ children }: Slot) => <tbody>{children}</tbody>;
 const Row = ({ children }: Slot) => <tr>{children}</tr>;
-const Cell = ({ children }: Slot) => <td>{children}</td>;
-const NumberCell = ({ children }: Slot) => <td className="numeric">{children}</td>;
+interface CellSlot extends Slot {
+  /** Column name, shown beside the value when the table stacks on narrow screens. */
+  label?: string;
+}
 
-export const DataTable = { Root, Head, HeadCell, NumberHeadCell, Body, Row, Cell, NumberCell };
+const Cell = ({ label, children }: CellSlot) => <td data-label={label}>{children}</td>;
+/** For dates and codes: they stay on one line. */
+const CodeCell = ({ label, children }: CellSlot) => (
+  <td className="code" data-label={label}>
+    {children}
+  </td>
+);
+const NumberCell = ({ label, children }: CellSlot) => (
+  <td className="numeric" data-label={label}>
+    {children}
+  </td>
+);
+
+export const DataTable = { Root, Head, HeadCell, NumberHeadCell, Body, Row, Cell, CodeCell, NumberCell };

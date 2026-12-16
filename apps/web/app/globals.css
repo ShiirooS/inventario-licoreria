@@ -75,13 +75,6 @@ tbody tr:last-child td { border-bottom: 0; }
 .stat-label { color: var(--muted); font-size: .9rem; }
 .stat-value { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
 
-@media (max-width: 800px) {
-  .shell { grid-template-columns: 1fr; }
-  .sidebar { padding: 1rem; gap: .75rem; }
-  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
-  .content { padding: 1rem; }
-  .page-columns { grid-template-columns: 1fr; }
-}
 
 dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; margin: 0; }
 dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
@@ -102,7 +95,6 @@ h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.75rem; }
 .page-side { display: flex; flex-direction: column; gap: 1.25rem; position: sticky; top: 1.25rem; max-height: calc(100vh - 2.5rem); overflow: auto; }
 .page-columns { grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); }
 .page-columns:not(:has(.card)) { display: none; }
-.page-halves { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; align-items: start; }
 .search-bar { display: flex; gap: .6rem; }
 .search-bar .field { flex: 1; }
 .search-bar label, td .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -139,8 +131,8 @@ td input { width: 4.5rem; padding: .3rem .45rem; }
 th, td { padding: .7rem 1rem; }
 td:has(.row-btn) { text-align: right; white-space: nowrap; }
 .card td, .card th { padding: .6rem; }
-.table-scroll td { white-space: nowrap; }
-.page-side .table-scroll td:first-child, .page-columns .table-scroll td:last-child { white-space: normal; }
+.numeric, .code { white-space: nowrap; }
+.page-columns th, .page-columns td { padding: .6rem .45rem; }
 .row-btn { font: inherit; font-size: .88rem; font-weight: 600; background: none; border: 0; border-radius: 6px; padding: .3rem .6rem; color: var(--brand); cursor: pointer; }
 .row-btn:last-child { margin-right: -.6rem; }
 .row-btn:hover { background: #7a1f2b14; }
@@ -186,9 +178,44 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
 .login-panel input { padding: .7rem .8rem; }
 .login-panel .btn { width: 100%; padding: .8rem; }
 
-@media (max-width: 1100px) { .page-columns { grid-template-columns: 1fr; } .page-side { position: static; max-height: none; } }
+/* Layout follows the width that is really free, so hiding the sidebar rearranges everything. */
+.content { container: content / inline-size; position: relative; max-width: 1700px; margin: 0 auto; }
+.table-scroll { container: table / inline-size; }
+.page-columns .table-scroll { container: none; }
+@container content (max-width: 820px) {
+  .page-columns { grid-template-columns: 1fr; }
+  .page-side { position: static; max-height: none; }
+  .page-columns > .card .table-scroll { container: table / inline-size; }
+}
+@container table (max-width: 860px) { .table-scroll :is(th, td) { padding-inline: .4rem; } .row-btn { padding-inline: .35rem; } .row-btn:last-child { margin-right: -.35rem; } }
+.page-columns .row-btn { padding-inline: .4rem; }
+.page-columns .row-btn:last-child { margin-right: -.4rem; }
+/* Tables with many columns become a list of records instead of scrolling sideways. */
+@container table (max-width: 720px) {
+  table:has(th:nth-child(5)) :is(tbody, tr, td) { display: block; }
+  table:has(th:nth-child(5)) { display: block; }
+  table:has(th:nth-child(5)) thead { display: none; }
+  table:has(th:nth-child(5)) tr { padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  table:has(th:nth-child(5)) tr:last-child { border-bottom: 0; }
+  table:has(th:nth-child(5)) td { display: flex; justify-content: space-between; gap: 1rem; border: 0; padding: .2rem 1rem; text-align: right; }
+  table:has(th:nth-child(5)) td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: .88rem; text-align: left; }
+  table:has(th:nth-child(5)) td:first-child { font-weight: 600; }
+  table:has(th:nth-child(5)) td:has(.row-btn) { justify-content: flex-end; gap: .5rem; }
+}
+
+/* Sidebar that can be hidden */
+.sidebar-top { display: flex; justify-content: space-between; align-items: center; padding-top: 1.25rem; }
+.sidebar-top .brand { padding: 0 0 0 .75rem; }
+.menu-btn { display: grid; place-items: center; width: 42px; height: 42px; flex: none; padding: 0; border: 1px solid #b9aea4; border-radius: 6px; background: #fff; color: var(--ink); cursor: pointer; }
+.menu-btn:hover { border-color: var(--brand); color: var(--brand); }
+.sidebar .menu-btn { background: none; border-color: transparent; color: #ece5de; }
+.sidebar .menu-btn:hover { background: #3a322d; }
+.shell-wide { grid-template-columns: minmax(0, 1fr); }
+.content > .menu-btn { position: absolute; z-index: 1; }
+.shell-wide .page-header, .shell-wide .content > .message { margin-left: 58px; }
 @media (max-width: 800px) {
-  .sidebar { position: relative; height: auto; }
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .sidebar { position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 10; box-shadow: 0 0 40px #0008; }
   .content { padding: 1rem; }
   .login { grid-template-columns: 1fr; padding: 4rem 1.25rem 2rem; gap: 1.5rem; align-content: center; }
   .login-welcome a { margin-top: .5rem; }

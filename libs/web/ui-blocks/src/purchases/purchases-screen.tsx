@@ -5,6 +5,7 @@ import type { Receipt, Supplier } from '@licoreria/contracts/purchases';
 import type { Translate } from '@licoreria/core/i18n/translate';
 import { formatDay, formatDateTime, formatMoney, parseMoney } from '@licoreria/core/format/format';
 import { useActiveProducts, useCreateReceipt, useReceipts, useSuppliers } from '@licoreria/hooks/purchases/use-purchases';
+import { usePagedRows } from '@licoreria/hooks/paging/use-paged-rows';
 import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
@@ -12,6 +13,7 @@ import { Page } from '@licoreria/ui-compounds/page';
 import { PrimaryButton } from '@licoreria/ui-primitives/buttons';
 import { SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage, SuccessMessage } from '@licoreria/ui-primitives/messages';
+import { Paging } from '../paging/paging';
 
 interface ReceiptFormValues {
   supplierId: string;
@@ -197,6 +199,7 @@ const ReceiptForm = () => {
 
 const ReceiptsTable = () => {
   const { t, receipts, receiptsPending, receiptsFailed } = usePurchasesScreen();
+  const { rows, ...paging } = usePagedRows(receipts ?? []);
   return (
     <Card.Root>
       <Card.Title>{t('receiptsTitle')}</Card.Title>
@@ -217,21 +220,22 @@ const ReceiptsTable = () => {
               <DataTable.HeadCell>{t('expiresCol')}</DataTable.HeadCell>
             </DataTable.Head>
             <DataTable.Body>
-              {receipts.map((receipt) => (
+              {rows.map((receipt) => (
                 <DataTable.Row key={receipt.id}>
-                  <DataTable.Cell>{formatDateTime(receipt.receivedAt)}</DataTable.Cell>
-                  <DataTable.Cell>{receipt.supplierName}</DataTable.Cell>
-                  <DataTable.Cell>{receipt.productName}</DataTable.Cell>
-                  <DataTable.Cell>{receipt.lotCode}</DataTable.Cell>
-                  <DataTable.NumberCell>{receipt.quantityReceived}</DataTable.NumberCell>
-                  <DataTable.NumberCell>{receipt.quantityRemaining}</DataTable.NumberCell>
-                  <DataTable.NumberCell>{formatMoney(receipt.unitCostCents)}</DataTable.NumberCell>
-                  <DataTable.Cell>{formatDay(receipt.expiresAt)}</DataTable.Cell>
+                  <DataTable.CodeCell label={t('receivedAt')}>{formatDateTime(receipt.receivedAt)}</DataTable.CodeCell>
+                  <DataTable.Cell label={t('supplier')}>{receipt.supplierName}</DataTable.Cell>
+                  <DataTable.Cell label={t('product')}>{receipt.productName}</DataTable.Cell>
+                  <DataTable.CodeCell label={t('lotCode')}>{receipt.lotCode}</DataTable.CodeCell>
+                  <DataTable.NumberCell label={t('quantity')}>{receipt.quantityReceived}</DataTable.NumberCell>
+                  <DataTable.NumberCell label={t('remaining')}>{receipt.quantityRemaining}</DataTable.NumberCell>
+                  <DataTable.NumberCell label={t('unitCostCol')}>{formatMoney(receipt.unitCostCents)}</DataTable.NumberCell>
+                  <DataTable.CodeCell label={t('expiresCol')}>{formatDay(receipt.expiresAt)}</DataTable.CodeCell>
                 </DataTable.Row>
               ))}
             </DataTable.Body>
           </DataTable.Root>
         )}
+        <Paging t={t} {...paging} />
       </Card.Body>
     </Card.Root>
   );

@@ -1,4 +1,7 @@
+import { pagingMessages } from './paging';
+
 export const reportsMessages = {
+  ...pagingMessages,
   title: 'Reportes',
   salesToday: 'Ventas de hoy',
   salesCount: 'Tickets de hoy',

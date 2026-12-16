@@ -1,4 +1,7 @@
+import { pagingMessages } from './paging';
+
 export const inventoryMessages = {
+  ...pagingMessages,
   title: 'Inventario',
   lowOnly: 'Solo stock bajo',
   product: 'Producto',

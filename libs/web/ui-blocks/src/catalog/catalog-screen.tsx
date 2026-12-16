@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { CreateProductRequest, Category, Product } from '@licoreria/contracts/catalog';
 import type { Translate } from '@licoreria/core/i18n/translate';
+import { PAGE_SIZE } from '@licoreria/core/constants/paging';
 import { formatMoney, parseMoney } from '@licoreria/core/format/format';
 import { useSession } from '@licoreria/hooks/session/use-session';
 import {
@@ -18,8 +19,8 @@ import { Form } from '@licoreria/ui-compounds/form';
 import { PrimaryButton, RowButton, RowDangerButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
+import { Paging } from '../paging/paging';
 
-const PAGE_SIZE = 20;
 
 type DraftKey = 'barcode' | 'name' | 'categoryId' | 'volumeMl' | 'abv' | 'price' | 'taxRate' | 'unitsPerCase' | 'minStock';
 type Draft = Record<DraftKey, string>;
@@ -130,6 +131,11 @@ const Provider = ({ t, children }: ProviderProps) => {
   const deactivate = useDeactivateProduct();
 
   const pageCount = Math.max(1, Math.ceil((products.data?.total ?? 0) / PAGE_SIZE));
+
+  const total = products.data?.total;
+  useEffect(() => {
+    if (total !== undefined) setPage((current) => Math.min(current, pageCount));
+  }, [total, pageCount]);
 
   const submitSearch = () => {
     setAppliedSearch(search.trim());
@@ -258,23 +264,8 @@ const RowActions = ({ product }: { product: Product }) => {
   );
 };
 
-const Paging = () => {
-  const { t, page, pageCount, previous, next } = useCatalogScreen();
-  return (
-    <nav className="pagination">
-      <SecondaryButton disabled={page <= 1} onClick={previous}>
-        {t('previous')}
-      </SecondaryButton>
-      <span>{`${t('page')} ${page} ${t('of')} ${pageCount}`}</span>
-      <SecondaryButton disabled={page >= pageCount} onClick={next}>
-        {t('next')}
-      </SecondaryButton>
-    </nav>
-  );
-};
-
 const Table = () => {
-  const { t, isAdmin, loading, failed, items, deactivateError } = useCatalogScreen();
+  const { t, isAdmin, loading, failed, items, deactivateError, page, pageCount, previous, next } = useCatalogScreen();
   if (loading) return <InfoMessage>{t('loading')}</InfoMessage>;
   if (failed) return <ErrorMessage>{t('error')}</ErrorMessage>;
   if (items.length === 0) return <InfoMessage>{t('empty')}</InfoMessage>;
@@ -295,15 +286,15 @@ const Table = () => {
         <DataTable.Body>
           {items.map((product) => (
             <DataTable.Row key={product.id}>
-              <DataTable.Cell>{product.name}</DataTable.Cell>
-              <DataTable.Cell>{product.barcode}</DataTable.Cell>
-              <DataTable.Cell>
+              <DataTable.Cell label={t('colName')}>{product.name}</DataTable.Cell>
+              <DataTable.CodeCell label={t('colBarcode')}>{product.barcode}</DataTable.CodeCell>
+              <DataTable.Cell label={t('colCategory')}>
                 <NeutralBadge>{product.category.name}</NeutralBadge>
               </DataTable.Cell>
-              <DataTable.NumberCell>{product.volumeMl}</DataTable.NumberCell>
-              <DataTable.NumberCell>{product.abv}</DataTable.NumberCell>
-              <DataTable.NumberCell>{formatMoney(product.priceCents)}</DataTable.NumberCell>
-              <DataTable.NumberCell>{`${product.taxRate} %`}</DataTable.NumberCell>
+              <DataTable.NumberCell label={t('colVolume')}>{product.volumeMl}</DataTable.NumberCell>
+              <DataTable.NumberCell label={t('colAbv')}>{product.abv}</DataTable.NumberCell>
+              <DataTable.NumberCell label={t('colPrice')}>{formatMoney(product.priceCents)}</DataTable.NumberCell>
+              <DataTable.NumberCell label={t('colTax')}>{`${product.taxRate} %`}</DataTable.NumberCell>
               {isAdmin && (
                 <DataTable.Cell>
                   <RowActions product={product} />
@@ -313,7 +304,7 @@ const Table = () => {
           ))}
         </DataTable.Body>
       </DataTable.Root>
-      <Paging />
+      <Paging t={t} page={page} pageCount={pageCount} previous={previous} next={next} />
     </>
   );
 };

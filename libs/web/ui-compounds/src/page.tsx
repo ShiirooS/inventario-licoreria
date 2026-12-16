@@ -13,6 +13,5 @@ const Body = ({ children }: Slot) => <div className="page-body">{children}</div>
 const Columns = ({ children }: Slot) => <div className="page-columns">{children}</div>;
 /** Side panel of Columns: stays in view while the main content scrolls. */
 const Side = ({ children }: Slot) => <div className="page-side">{children}</div>;
-const Halves = ({ children }: Slot) => <div className="page-halves">{children}</div>;
 
-export const Page = { Root, Header, Title, Actions, Body, Columns, Side, Halves };
+export const Page = { Root, Header, Title, Actions, Body, Columns, Side };
