@@ -1,0 +1,17 @@
+export const appShellMessages = {
+  brand: 'Licorería',
+  'nav.catalog': 'Catálogo',
+  'nav.inventory': 'Inventario',
+  'nav.purchases': 'Compras',
+  'nav.sales': 'Ventas',
+  'nav.reports': 'Reportes',
+  'nav.audit': 'Auditoría',
+  navigation: 'Menú principal',
+  logout: 'Salir',
+  loading: 'Cargando…',
+  'role.ADMIN': 'Administrador',
+  'role.CASHIER': 'Cajero',
+  'role.WAREHOUSE': 'Bodeguero',
+  moduleOff: 'Este módulo está apagado por ahora.',
+  forbidden: 'Tu rol no tiene acceso a este módulo.',
+};
