@@ -181,14 +181,14 @@ const ReceiptForm = () => {
             </SelectField>
             <TextField label={t('unitCost')} inputMode="decimal" required value={form.unitCost} onChange={(e) => update('unitCost', e.target.value)} />
             <TextField label={t('expiresAt')} type="date" value={form.expiresAt} onChange={(e) => update('expiresAt', e.target.value)} />
+            <Form.Actions>
+              <PrimaryButton type="submit" disabled={pending}>
+                {t(pending ? 'submitting' : 'submit')}
+              </PrimaryButton>
+            </Form.Actions>
           </Form.Fields>
           {errorText && <ErrorMessage>{errorText}</ErrorMessage>}
           {saved && <SuccessMessage>{t('saved')}</SuccessMessage>}
-          <Form.Actions>
-            <PrimaryButton type="submit" disabled={pending}>
-              {t(pending ? 'submitting' : 'submit')}
-            </PrimaryButton>
-          </Form.Actions>
         </Form.Root>
       </Card.Body>
     </Card.Root>

@@ -366,14 +366,14 @@ const Editor = () => {
               onChange={(event) => setField(key, event.target.value)}
             />
           ))}
+          <Form.Actions>
+            <PrimaryButton type="submit" disabled={saving}>
+              {t(saving ? 'saving' : 'save')}
+            </PrimaryButton>
+            <SecondaryButton onClick={closeEditor}>{t('cancel')}</SecondaryButton>
+          </Form.Actions>
         </Form.Fields>
         {saveError && <ErrorMessage>{saveError}</ErrorMessage>}
-        <Form.Actions>
-          <PrimaryButton type="submit" disabled={saving}>
-            {t(saving ? 'saving' : 'save')}
-          </PrimaryButton>
-          <SecondaryButton onClick={closeEditor}>{t('cancel')}</SecondaryButton>
-        </Form.Actions>
       </Form.Root>
     </Card.Root>
   );

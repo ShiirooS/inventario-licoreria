@@ -88,7 +88,8 @@ dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 dt:last-of-type, dd:last-of-type { font-weight: 700; font-size: 1.15rem; }
 
 /* Application polish */
-html { scroll-behavior: smooth; }
+/* No elastic bounce at the edges: it dragged the whole layout out of place. */
+html, body { overscroll-behavior: none; }
 h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.75rem; }
 .sidebar { position: sticky; top: 0; height: 100vh; overflow: hidden auto; background: linear-gradient(180deg, #2a1416, #17110f 60%); }
 .brand { font: 700 1.45rem Georgia, serif; padding: 1.5rem .75rem 0; }
@@ -114,9 +115,7 @@ td .btn { padding: .28rem .7rem; font-size: .88rem; }
 td .btn + .btn { margin-left: .4rem; }
 td:has(.btn) { text-align: right; white-space: nowrap; }
 td input { width: 4.5rem; padding: .3rem .45rem; }
-.card .table-scroll { border-radius: 8px; max-height: 420px; overflow: auto; }
-.page-columns > .card:first-child:has(.search-bar) .table-scroll { max-height: none; }
-.card .table-scroll th { position: sticky; top: 0; }
+.card .table-scroll { border-radius: 8px; }
 .stat { border-top: 3px solid var(--brand); }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; }
 .page-side .form-actions .btn { flex: 1; }
@@ -128,7 +127,11 @@ td input { width: 4.5rem; padding: .3rem .45rem; }
 .form-fields { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); align-items: end; }
 .page-columns .form-fields { grid-template-columns: 1fr 1fr; }
 /* The submit button comes first in the markup and is drawn last, at the right edge. */
-.content .form-actions { flex-direction: row-reverse; border-top: 1px solid var(--line); padding-top: 1rem; }
+.content .form-actions { flex-direction: row-reverse; }
+.form-fields > .form-actions { grid-column: -2 / -1; }
+.form-fields > .form-actions:has(.btn + .btn) { grid-column: -3 / -1; }
+.page-columns .form-fields > .form-actions { grid-column: 1 / -1; }
+.form-fields > .form-actions .btn { flex: 1; }
 .search-bar { max-width: 620px; }
 .card .search-bar { max-width: none; }
 .toolbar { display: flex; justify-content: flex-end; margin-bottom: -.5rem; }
@@ -190,4 +193,5 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
   .login { grid-template-columns: 1fr; padding: 4rem 1.25rem 2rem; gap: 1.5rem; align-content: center; }
   .login-welcome a { margin-top: .5rem; }
 }
-@media (prefers-reduced-motion: reduce) { .lights i { animation: none; } .snow { display: none; } html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { .lights i { animation: none; } .snow { display: none; } }
+@media (max-width: 560px) { .form-fields > .form-actions, .form-fields > .form-actions:has(.btn + .btn) { grid-column: 1 / -1; } }

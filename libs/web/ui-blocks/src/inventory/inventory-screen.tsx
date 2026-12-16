@@ -199,13 +199,13 @@ const AdjustmentForm = () => {
               ))}
             </SelectField>
             <TextField label={t('reason')} required value={reason} onChange={(event) => setReason(event.target.value)} />
+            <Form.Actions>
+              <PrimaryButton type="submit" disabled={saveAdjustment.isPending}>
+                {t(saveAdjustment.isPending ? 'submittingAdjustment' : 'submitAdjustment')}
+              </PrimaryButton>
+            </Form.Actions>
           </Form.Fields>
           <AdjustmentResult />
-          <Form.Actions>
-            <PrimaryButton type="submit" disabled={saveAdjustment.isPending}>
-              {t(saveAdjustment.isPending ? 'submittingAdjustment' : 'submitAdjustment')}
-            </PrimaryButton>
-          </Form.Actions>
         </Form.Root>
       </Card.Body>
     </Card.Root>
