@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "license": "UNLICENSED",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "lint": "nx run-many -t lint",
     "test": "nx run-many -t test",
@@ -13,5 +15,56 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed"
   },
-  "prisma": { "schema": "prisma/schema.prisma", "seed": "tsx prisma/seed.ts" }
+  "prisma": {
+    "schema": "prisma/schema.prisma",
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@growthbook/growthbook": "^1.8.0",
+    "@nestjs/common": "^11.2.14",
+    "@nestjs/core": "^11.2.14",
+    "@nestjs/jwt": "^11.0.2",
+    "@nestjs/platform-express": "^11.2.14",
+    "@nestjs/throttler": "^6.8.0",
+    "@prisma/client": "^6.19.3",
+    "@tanstack/react-query": "^5.108.7",
+    "axios": "^1.22.0",
+    "bcryptjs": "^3.0.3",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.4",
+    "helmet": "^8.3.1",
+    "ioredis": "^5.11.1",
+    "next": "^15.5.31",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.2.14",
+    "@nx/eslint-plugin": "^22.7.12",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/express": "^5.0.6",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/supertest": "^6.0.3",
+    "dotenv": "^17.4.2",
+    "eslint": "^9.39.5",
+    "jest": "^30.5.2",
+    "jest-environment-jsdom": "^30.5.2",
+    "nx": "^22.7.12",
+    "prisma": "^6.19.3",
+    "supertest": "^7.3.2",
+    "ts-jest": "^29.4.15",
+    "tsc-alias": "^1.9.12",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "typescript-eslint": "^8.76.0"
+  }
 }
