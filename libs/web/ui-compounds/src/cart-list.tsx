@@ -7,16 +7,14 @@ const Root = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 interface LineProps {
-  image: ReactNode;
   name: string;
   amount: string;
   /** Quantity field and remove button. */
   children: ReactNode;
 }
 
-const Line = ({ image, name, amount, children }: LineProps) => (
+const Line = ({ name, amount, children }: LineProps) => (
   <li>
-    <span className="cart-picture">{image}</span>
     <span className="cart-name">{name}</span>
     <strong className="cart-amount">{amount}</strong>
     <div className="cart-controls">{children}</div>

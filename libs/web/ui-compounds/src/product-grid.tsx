@@ -7,7 +7,6 @@ const Root = ({ label, children }: { label: string; children: ReactNode }) => (
 );
 
 interface TileProps {
-  image: ReactNode;
   name: string;
   detail: string;
   price: string;
@@ -16,10 +15,9 @@ interface TileProps {
 }
 
 /** The whole tile is the button, so every product has the same large target. */
-const Tile = ({ image, name, detail, price, actionLabel, onSelect }: TileProps) => (
+const Tile = ({ name, detail, price, actionLabel, onSelect }: TileProps) => (
   <li>
     <button type="button" className="product-tile" aria-label={`${actionLabel} ${name}`} onClick={onSelect}>
-      <span className="product-picture">{image}</span>
       <span className="product-name">{name}</span>
       <span className="product-detail">{detail}</span>
       <span className="product-price">{price}</span>

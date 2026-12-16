@@ -14,7 +14,6 @@ import { ProductGrid } from '@licoreria/ui-compounds/product-grid';
 import { SearchBar } from '@licoreria/ui-compounds/search-bar';
 import { FilterChip, PrimaryButton, RowDangerButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
-import { ProductImage } from '@licoreria/ui-primitives/product-image';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 
 interface SalesContextValue {
@@ -180,7 +179,6 @@ const ProductPicker = () => {
           {shown.map((product) => (
             <ProductGrid.Tile
               key={product.id}
-              image={<ProductImage name={product.name} category={product.category.name} />}
               name={product.name}
               detail={product.category.name}
               price={formatMoney(product.priceCents)}
@@ -206,7 +204,6 @@ const Cart = () => {
             {lines.map(({ product, quantity }) => (
               <CartList.Line
                 key={product.id}
-                image={<ProductImage name={product.name} category={product.category.name} />}
                 name={product.name}
                 amount={formatMoney(product.priceCents * quantity)}
               >
