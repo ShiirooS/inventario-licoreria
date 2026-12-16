@@ -1,0 +1,16 @@
+.git
+.github
+.worktrees
+.nx
+.env
+.env.*
+!.env.example
+node_modules
+dist
+coverage
+**/.next
+**/*.tsbuildinfo
+**/next-env.d.ts
+docker-compose.yml
+docker
+*.md

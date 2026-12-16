@@ -1,0 +1,119 @@
+# Local stack. Required in the environment (or .env): JWT_SECRET, SEED_PASSWORD.
+# Validate with: docker compose config -q
+
+x-api-image: &api-image licoreria-api:dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: licoreria
+      POSTGRES_PASSWORD: licoreria
+      POSTGRES_DB: licoreria
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U licoreria -d licoreria"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Backing store for GrowthBook only. Not published to the host.
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: growthbook-dev
+    volumes:
+      - mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  growthbook:
+    image: growthbook/growthbook:latest
+    environment:
+      APP_ORIGIN: http://localhost:3100
+      API_HOST: http://localhost:3101
+      MONGODB_URI: mongodb://root:growthbook-dev@mongo:27017/growthbook?authSource=admin
+      JWT_SECRET: ${JWT_SECRET:-dev-only-growthbook-jwt}
+      ENCRYPTION_KEY: ${GROWTHBOOK_ENCRYPTION_KEY:-dev-only-encryption-key-change-me}
+    ports:
+      - "3100:3000"
+      - "3101:3100"
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  migrate:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    image: *api-image
+    command: ["sh", "-c", "npx prisma migrate deploy && npx prisma db seed"]
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://licoreria:licoreria@postgres:5432/licoreria?schema=public
+      SEED_PASSWORD: ${SEED_PASSWORD:?SEED_PASSWORD must be set}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    image: *api-image
+    ports:
+      - "3333:3333"
+    environment:
+      DATABASE_URL: postgresql://licoreria:licoreria@postgres:5432/licoreria?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS:-900}
+      REFRESH_TOKEN_TTL_SECONDS: ${REFRESH_TOKEN_TTL_SECONDS:-604800}
+      API_PORT: "3333"
+      GROWTHBOOK_API_HOST: http://growthbook:3100
+      GROWTHBOOK_CLIENT_KEY: ${GROWTHBOOK_CLIENT_KEY:-}
+      FLAGS_OFF: ${FLAGS_OFF:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3333/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      API_URL: http://api:3333/api
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  mongodata:
