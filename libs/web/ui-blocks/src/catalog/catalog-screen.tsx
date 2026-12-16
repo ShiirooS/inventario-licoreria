@@ -230,25 +230,27 @@ const Provider = ({ t, children }: ProviderProps) => {
 const Root = ({ children }: { children: ReactNode }) => <div className="page">{children}</div>;
 
 const Header = () => {
-  const { t, isAdmin, openCreate } = useCatalogScreen();
+  const { t } = useCatalogScreen();
   return (
     <div className="page-header">
       <h1>{t('title')}</h1>
-      {isAdmin && <PrimaryButton onClick={openCreate}>{t('newProduct')}</PrimaryButton>}
     </div>
   );
 };
 
 const Filters = () => {
-  const { t, search, setSearch, submitSearch } = useCatalogScreen();
+  const { t, isAdmin, openCreate, search, setSearch, submitSearch } = useCatalogScreen();
   return (
-    <SearchBar
-      label={t('search')}
-      submitLabel={t('searchSubmit')}
-      value={search}
-      onChange={setSearch}
-      onSubmit={submitSearch}
-    />
+    <div className="page-toolbar">
+      <SearchBar
+        label={t('search')}
+        submitLabel={t('searchSubmit')}
+        value={search}
+        onChange={setSearch}
+        onSubmit={submitSearch}
+      />
+      {isAdmin && <PrimaryButton onClick={openCreate}>{t('newProduct')}</PrimaryButton>}
+    </div>
   );
 };
 

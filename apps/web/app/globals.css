@@ -169,6 +169,12 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
 .cart-controls .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .page-side .message { text-align: center; }
 
+/* Toolbar: search on the left, the main action at the right edge */
+.page-toolbar { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.page-toolbar .search-bar { flex: 1 1 360px; max-width: 640px; }
+.page-toolbar > .btn { margin-left: auto; }
+.sidebar-top .brand { font-size: 1.2rem; line-height: 1.2; }
+
 /* Modal and side panel */
 .overlay { border: 0; padding: 0; background: none; color: inherit; max-width: none; max-height: none; --overlay-in: .3s cubic-bezier(.2, .8, .2, 1); --overlay-out: .22s ease-in forwards; }
 .overlay::backdrop { background: #17110f8c; backdrop-filter: blur(2px); animation: fade-in .3s ease-out; }
@@ -193,7 +199,6 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
 .drawer .table-scroll { container: none; }
 .drawer .table-scroll :is(th, td) { padding: .6rem .4rem; }
 /* Centered on the content, not on the window: the sidebar takes the first 220px. */
-.shell:not(.shell-wide) .modal { left: 220px; max-width: calc(100vw - 220px - 2rem); }
 .modal .overlay-panel { position: relative; background: #fff; overflow: hidden; }
 .overlay-panel:has(.product-preview) { padding-left: 250px; }
 .modal .overlay-header { border-bottom: 0; padding: 1.25rem 1.75rem 0; }
@@ -326,7 +331,6 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
 .shell-wide .page-header, .shell-wide .content > .message { margin-left: 58px; }
 @media (max-width: 800px) {
   .shell, .shell-wide { grid-template-columns: minmax(0, 1fr); }
-  .shell:not(.shell-wide) .modal { left: 0; max-width: none; }
   .drawer .table-scroll { container: table / inline-size; }
   .sidebar { position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 10; box-shadow: 0 0 40px #0008; }
   .content { padding: 1rem; }
