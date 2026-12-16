@@ -31,7 +31,7 @@ h2 { font-size: 1.1rem; margin: 0; }
 
 .page { display: flex; flex-direction: column; gap: 1.25rem; }
 .page-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-.page-actions { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; }
+.page-actions { display: flex; gap: .75rem; align-items: flex-end; flex-wrap: wrap; }
 .page-body { display: flex; flex-direction: column; gap: 1.25rem; }
 .page-columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: 1.25rem; align-items: start; }
 
