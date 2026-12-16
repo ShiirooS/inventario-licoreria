@@ -171,6 +171,36 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
 .drawer .stat-value { font-size: 1.2rem; }
 .drawer .table-scroll { container: none; }
 .drawer .table-scroll :is(th, td) { padding: .6rem .4rem; }
+/* Centered on the content, not on the window: the sidebar takes the first 220px. */
+.shell:not(.shell-wide) .modal { left: 220px; max-width: calc(100vw - 220px - 2rem); }
+.modal .overlay-panel { position: relative; background: #fff; overflow: hidden; }
+.overlay-panel:has(.product-preview) { padding-left: 250px; }
+.modal .overlay-header { border-bottom: 0; padding: 1.25rem 1.75rem 0; }
+.modal .overlay-body { padding: 1rem 1.75rem 1.5rem; }
+.modal .form { gap: 1.1rem; }
+.form-section { border: 0; margin: 0; padding: 0; min-width: 0; }
+.form-section legend { display: flex; align-items: center; gap: .75rem; width: 100%; padding: 0 0 .6rem; color: var(--brand); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.form-section legend::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.form-section .form-fields { grid-template-columns: repeat(6, 1fr); gap: .8rem 1rem; }
+.form-section .field { grid-column: span 2; }
+.form-section:first-child .field { grid-column: span 3; }
+.form-section:first-child .field:first-child { grid-column: 1 / -1; }
+.overlay :is(input, select) { border-color: #d5ccc3; border-radius: 4px; background: #fdfcfa; transition: border-color .15s, box-shadow .15s; }
+.overlay :is(input, select):hover { border-color: #a89b90; }
+.overlay :is(input, select):focus-visible { outline: none; border-color: var(--brand); background: #fff; box-shadow: 0 0 0 3px #7a1f2b2e; }
+.modal .form-actions { padding-top: .25rem; }
+.modal .form-actions .btn { min-width: 130px; border-radius: 4px; }
+.product-preview { position: absolute; inset: 0 auto 0 0; width: 250px; padding: 2rem 1.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .35rem; color: #fff; background: radial-gradient(circle at 50% 32%, #a8394a, #5c1620 55%, #2a1416); }
+.preview-mark { display: grid; place-items: center; width: 120px; height: 120px; margin-bottom: 1rem; border: 1px solid #ffd98a66; border-radius: 50%; background: #ffffff14; color: #ffd98a; }
+.preview-mark .nav-icon { width: 68px; height: 68px; stroke-width: 1.1; }
+.preview-category { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #ffd98a; }
+.preview-name { font: 700 1.25rem/1.25 Georgia, serif; overflow-wrap: anywhere; }
+.preview-detail { color: #ffffffc7; font-size: .9rem; }
+.preview-price { margin-top: .75rem; font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+@container content (max-width: 760px) {
+  .product-preview { display: none; }
+  .overlay-panel:has(.product-preview) { padding-left: 0; }
+}
 @keyframes modal-in { from { opacity: 0; transform: translateY(16px) scale(.98); } }
 @keyframes modal-out { to { opacity: 0; transform: translateY(10px) scale(.98); } }
 @keyframes drawer-in { from { transform: translateX(100%); } }
@@ -275,6 +305,7 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
 .shell-wide .page-header, .shell-wide .content > .message { margin-left: 58px; }
 @media (max-width: 800px) {
   .shell, .shell-wide { grid-template-columns: minmax(0, 1fr); }
+  .shell:not(.shell-wide) .modal { left: 0; max-width: none; }
   .drawer .table-scroll { container: table / inline-size; }
   .sidebar { position: fixed; inset: 0 auto 0 0; width: 250px; z-index: 10; box-shadow: 0 0 40px #0008; }
   .content { padding: 1rem; }
@@ -283,3 +314,4 @@ td:has(.row-btn) { text-align: right; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .lights i { animation: none; } .snow { display: none; } .shell, .sidebar, .page-header { transition: none; } .overlay, .overlay::backdrop, .bar-track i, .content > .menu-btn { animation: none; } }
 @media (max-width: 560px) { .form-fields > .form-actions, .form-fields > .form-actions:has(.btn + .btn) { grid-column: 1 / -1; } }
+@media (max-width: 560px) { .form-section .field { grid-column: span 3; } .form-section:first-child .field { grid-column: 1 / -1; } .modal .form-actions .btn { flex: 1; } }

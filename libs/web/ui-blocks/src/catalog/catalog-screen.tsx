@@ -12,6 +12,7 @@ import {
   useUpdateProduct,
 } from '@licoreria/hooks/catalog/use-catalog';
 import { Modal } from '@licoreria/ui-compounds/overlay';
+import { ProductPreview } from '@licoreria/ui-compounds/product-preview';
 import { SearchBar } from '@licoreria/ui-compounds/search-bar';
 import { NeutralBadge } from '@licoreria/ui-primitives/badges';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
@@ -37,10 +38,18 @@ const emptyDraft: Draft = {
   minStock: '0',
 };
 
-const NUMBER_FIELDS: readonly { key: DraftKey; labelKey: string }[] = [
+interface NumberField {
+  key: DraftKey;
+  labelKey: string;
+}
+
+const DETAIL_FIELDS: readonly NumberField[] = [
   { key: 'volumeMl', labelKey: 'fieldVolume' },
   { key: 'abv', labelKey: 'fieldAbv' },
   { key: 'price', labelKey: 'fieldPrice' },
+];
+
+const STOCK_FIELDS: readonly NumberField[] = [
   { key: 'taxRate', labelKey: 'fieldTax' },
   { key: 'unitsPerCase', labelKey: 'fieldUnits' },
   { key: 'minStock', labelKey: 'fieldMinStock' },
@@ -309,7 +318,34 @@ const Table = () => {
   );
 };
 
-const NUMBER_LABEL_KEYS = NUMBER_FIELDS;
+const NumberFields = ({ fields }: { fields: readonly NumberField[] }) => {
+  const { t, draft, setField } = useCatalogScreen();
+  return fields.map(({ key, labelKey }) => (
+    <TextField
+      key={key}
+      label={t(labelKey)}
+      required
+      type={key === 'price' ? 'text' : 'number'}
+      min={key === 'price' ? undefined : 0}
+      step={key === 'abv' ? 'any' : undefined}
+      inputMode={key === 'price' ? 'decimal' : undefined}
+      value={draft[key]}
+      onChange={(event) => setField(key, event.target.value)}
+    />
+  ));
+};
+
+const Preview = () => {
+  const { t, draft, categories } = useCatalogScreen();
+  return (
+    <ProductPreview
+      name={draft.name.trim() || t('previewName')}
+      category={categories.find(({ id }) => id === draft.categoryId)?.name ?? t('previewCategory')}
+      detail={`${draft.volumeMl || 0} ml · ${draft.abv || 0} %`}
+      price={formatMoney(parseMoney(draft.price) ?? 0)}
+    />
+  );
+};
 
 const Editor = () => {
   const { t, isAdmin, editing, draft, setField, categories, save, closeEditor, saving, saveError } =
@@ -317,19 +353,20 @@ const Editor = () => {
   const title = t(editing === 'new' ? 'editorCreate' : 'editorEdit');
   return (
     <Modal open={isAdmin && editing !== null} title={title} closeLabel={t('close')} onClose={closeEditor}>
+      <Preview />
       <Form.Root label={title} onSubmit={save}>
-        <Form.Fields>
-          <TextField
-            label={t('fieldBarcode')}
-            required
-            value={draft.barcode}
-            onChange={(event) => setField('barcode', event.target.value)}
-          />
+        <Form.Section title={t('sectionProduct')}>
           <TextField
             label={t('fieldName')}
             required
             value={draft.name}
             onChange={(event) => setField('name', event.target.value)}
+          />
+          <TextField
+            label={t('fieldBarcode')}
+            required
+            value={draft.barcode}
+            onChange={(event) => setField('barcode', event.target.value)}
           />
           <SelectField
             label={t('fieldCategory')}
@@ -344,26 +381,20 @@ const Editor = () => {
               </option>
             ))}
           </SelectField>
-          {NUMBER_LABEL_KEYS.map(({ key, labelKey }) => (
-            <TextField
-              key={key}
-              label={t(labelKey)}
-              required
-              type={key === 'price' ? 'text' : 'number'}
-              min={key === 'price' ? undefined : 0}
-              inputMode={key === 'price' ? 'decimal' : undefined}
-              value={draft[key]}
-              onChange={(event) => setField(key, event.target.value)}
-            />
-          ))}
-          <Form.Actions>
-            <PrimaryButton type="submit" disabled={saving}>
-              {t(saving ? 'saving' : 'save')}
-            </PrimaryButton>
-            <SecondaryButton onClick={closeEditor}>{t('cancel')}</SecondaryButton>
-          </Form.Actions>
-        </Form.Fields>
+        </Form.Section>
+        <Form.Section title={t('sectionDetails')}>
+          <NumberFields fields={DETAIL_FIELDS} />
+        </Form.Section>
+        <Form.Section title={t('sectionStock')}>
+          <NumberFields fields={STOCK_FIELDS} />
+        </Form.Section>
         {saveError && <ErrorMessage>{saveError}</ErrorMessage>}
+        <Form.Actions>
+          <PrimaryButton type="submit" disabled={saving}>
+            {t(saving ? 'saving' : 'save')}
+          </PrimaryButton>
+          <SecondaryButton onClick={closeEditor}>{t('cancel')}</SecondaryButton>
+        </Form.Actions>
       </Form.Root>
     </Modal>
   );

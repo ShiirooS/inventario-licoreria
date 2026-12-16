@@ -39,4 +39,9 @@ export const catalogMessages = {
   save: 'Guardar',
   saving: 'Guardando…',
   close: 'Cerrar',
+  sectionProduct: 'Producto',
+  sectionDetails: 'Presentación y precio',
+  sectionStock: 'Impuesto e inventario',
+  previewName: 'Nombre del producto',
+  previewCategory: 'Sin categoría',
 };
