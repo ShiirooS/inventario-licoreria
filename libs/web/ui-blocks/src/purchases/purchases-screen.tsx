@@ -214,7 +214,7 @@ const ReceiptsTable = () => {
               <DataTable.NumberHeadCell>{t('quantity')}</DataTable.NumberHeadCell>
               <DataTable.NumberHeadCell>{t('remaining')}</DataTable.NumberHeadCell>
               <DataTable.NumberHeadCell>{t('unitCostCol')}</DataTable.NumberHeadCell>
-              <DataTable.HeadCell>{t('expiresAt')}</DataTable.HeadCell>
+              <DataTable.HeadCell>{t('expiresCol')}</DataTable.HeadCell>
             </DataTable.Head>
             <DataTable.Body>
               {receipts.map((receipt) => (

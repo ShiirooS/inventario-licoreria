@@ -15,7 +15,7 @@ import { SearchBar } from '@licoreria/ui-compounds/search-bar';
 import { NeutralBadge } from '@licoreria/ui-primitives/badges';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
-import { DangerButton, PrimaryButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
+import { PrimaryButton, RowButton, RowDangerButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 
@@ -243,17 +243,17 @@ const RowActions = ({ product }: { product: Product }) => {
   if (confirmingId === product.id) {
     return (
       <>
-        <DangerButton disabled={deactivating} onClick={() => confirmDeactivate(product.id)}>
+        <RowDangerButton disabled={deactivating} onClick={() => confirmDeactivate(product.id)}>
           {t('confirmDeactivate')}
-        </DangerButton>
-        <SecondaryButton onClick={cancelDeactivate}>{t('cancel')}</SecondaryButton>
+        </RowDangerButton>
+        <RowButton onClick={cancelDeactivate}>{t('cancel')}</RowButton>
       </>
     );
   }
   return (
     <>
-      <SecondaryButton onClick={() => openEdit(product)}>{t('edit')}</SecondaryButton>
-      <DangerButton onClick={() => askDeactivate(product.id)}>{t('deactivate')}</DangerButton>
+      <RowButton onClick={() => openEdit(product)}>{t('edit')}</RowButton>
+      <RowDangerButton onClick={() => askDeactivate(product.id)}>{t('deactivate')}</RowDangerButton>
     </>
   );
 };
@@ -283,20 +283,20 @@ const Table = () => {
       {deactivateError && <ErrorMessage>{deactivateError}</ErrorMessage>}
       <DataTable.Root label={t('tableLabel')}>
         <DataTable.Head>
-          <DataTable.HeadCell>{t('colBarcode')}</DataTable.HeadCell>
           <DataTable.HeadCell>{t('colName')}</DataTable.HeadCell>
+          <DataTable.HeadCell>{t('colBarcode')}</DataTable.HeadCell>
           <DataTable.HeadCell>{t('colCategory')}</DataTable.HeadCell>
           <DataTable.NumberHeadCell>{t('colVolume')}</DataTable.NumberHeadCell>
           <DataTable.NumberHeadCell>{t('colAbv')}</DataTable.NumberHeadCell>
           <DataTable.NumberHeadCell>{t('colPrice')}</DataTable.NumberHeadCell>
           <DataTable.NumberHeadCell>{t('colTax')}</DataTable.NumberHeadCell>
-          {isAdmin && <DataTable.HeadCell>{t('colActions')}</DataTable.HeadCell>}
+          {isAdmin && <DataTable.NumberHeadCell>{t('colActions')}</DataTable.NumberHeadCell>}
         </DataTable.Head>
         <DataTable.Body>
           {items.map((product) => (
             <DataTable.Row key={product.id}>
-              <DataTable.Cell>{product.barcode}</DataTable.Cell>
               <DataTable.Cell>{product.name}</DataTable.Cell>
+              <DataTable.Cell>{product.barcode}</DataTable.Cell>
               <DataTable.Cell>
                 <NeutralBadge>{product.category.name}</NeutralBadge>
               </DataTable.Cell>

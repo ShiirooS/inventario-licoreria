@@ -10,8 +10,9 @@ import { Card } from '@licoreria/ui-compounds/card';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
 import { Page } from '@licoreria/ui-compounds/page';
+import { ProductGrid } from '@licoreria/ui-compounds/product-grid';
 import { SearchBar } from '@licoreria/ui-compounds/search-bar';
-import { PrimaryButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
+import { PrimaryButton, RowDangerButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 
@@ -148,26 +149,18 @@ const ProductPicker = () => {
         {searchFailed && <ErrorMessage>{t('searchFailed')}</ErrorMessage>}
         {!searching && !searchFailed && results.length === 0 && <InfoMessage>{t('noResults')}</InfoMessage>}
         {results.length > 0 && (
-          <DataTable.Root label={t('products')}>
-            <DataTable.Head>
-              <DataTable.HeadCell>{t('productName')}</DataTable.HeadCell>
-              <DataTable.HeadCell>{t('barcode')}</DataTable.HeadCell>
-              <DataTable.NumberHeadCell>{t('price')}</DataTable.NumberHeadCell>
-              <DataTable.HeadCell />
-            </DataTable.Head>
-            <DataTable.Body>
-              {results.map((product) => (
-                <DataTable.Row key={product.id}>
-                  <DataTable.Cell>{product.name}</DataTable.Cell>
-                  <DataTable.Cell>{product.barcode}</DataTable.Cell>
-                  <DataTable.NumberCell>{formatMoney(product.priceCents)}</DataTable.NumberCell>
-                  <DataTable.Cell>
-                    <SecondaryButton onClick={() => add(product)}>{t('add')}</SecondaryButton>
-                  </DataTable.Cell>
-                </DataTable.Row>
-              ))}
-            </DataTable.Body>
-          </DataTable.Root>
+          <ProductGrid.Root label={t('products')}>
+            {results.map((product) => (
+              <ProductGrid.Tile
+                key={product.id}
+                name={product.name}
+                detail={product.category.name}
+                price={formatMoney(product.priceCents)}
+                actionLabel={t('add')}
+                onSelect={() => add(product)}
+              />
+            ))}
+          </ProductGrid.Root>
         )}
       </Card.Body>
     </Card.Root>
@@ -204,7 +197,7 @@ const Cart = () => {
                   </DataTable.Cell>
                   <DataTable.NumberCell>{formatMoney(product.priceCents * quantity)}</DataTable.NumberCell>
                   <DataTable.Cell>
-                    <SecondaryButton onClick={() => setQuantity(product.id, 0)}>{t('remove')}</SecondaryButton>
+                    <RowDangerButton onClick={() => setQuantity(product.id, 0)}>{t('remove')}</RowDangerButton>
                   </DataTable.Cell>
                 </DataTable.Row>
               ))}

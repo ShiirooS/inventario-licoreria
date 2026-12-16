@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { PrimaryButton } from '@licoreria/ui-primitives/buttons';
+import { SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { TextField } from '@licoreria/ui-primitives/fields';
 
 interface SearchBarProps {
@@ -25,7 +25,7 @@ export const SearchBar = ({ label, submitLabel, value, onChange, onSubmit }: Sea
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
-      <PrimaryButton type="submit">{submitLabel}</PrimaryButton>
+      <SecondaryButton type="submit">{submitLabel}</SecondaryButton>
     </form>
   );
 };

@@ -26,4 +26,5 @@ export const purchasesMessages = {
   error: 'No pudimos cargar las compras. Intenta de nuevo.',
   noSuppliers: 'Primero registra un proveedor.',
   noProducts: 'No hay productos activos en el catálogo.',
+  expiresCol: 'Vence',
 };

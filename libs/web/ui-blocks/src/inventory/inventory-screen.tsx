@@ -11,7 +11,7 @@ import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
 import { Page } from '@licoreria/ui-compounds/page';
 import { SuccessBadge, WarningBadge } from '@licoreria/ui-primitives/badges';
-import { PrimaryButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
+import { PrimaryButton, RowButton } from '@licoreria/ui-primitives/buttons';
 import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage, SuccessMessage } from '@licoreria/ui-primitives/messages';
 
@@ -87,11 +87,13 @@ const Header = () => {
 const LowStockFilter = () => {
   const { t, lowOnly, setLowOnly } = useInventoryScreen();
   return (
-    <CheckboxField
-      label={t('lowOnly')}
-      checked={lowOnly}
-      onChange={(event) => setLowOnly(event.target.checked)}
-    />
+    <div className="toolbar">
+      <CheckboxField
+        label={t('lowOnly')}
+        checked={lowOnly}
+        onChange={(event) => setLowOnly(event.target.checked)}
+      />
+    </div>
   );
 };
 
@@ -113,7 +115,7 @@ const StockRow = ({ item }: { item: StockItem }) => {
       </DataTable.Cell>
       {canAdjust && (
         <DataTable.Cell>
-          <SecondaryButton onClick={open}>{t('select')}</SecondaryButton>
+          <RowButton onClick={open}>{t('select')}</RowButton>
         </DataTable.Cell>
       )}
     </DataTable.Row>
