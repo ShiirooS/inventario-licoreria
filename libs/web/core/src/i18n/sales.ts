@@ -3,6 +3,8 @@ export const salesMessages = {
   search: 'Buscar por nombre o código de barras',
   searchSubmit: 'Buscar',
   products: 'Productos',
+  categories: 'Categorías',
+  allCategories: 'Todos',
   searching: 'Buscando…',
   searchFailed: 'No pudimos cargar los productos.',
   noResults: 'No hay productos para esta búsqueda',

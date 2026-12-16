@@ -8,7 +8,7 @@ export const useProductSearch = (search: string) =>
   useQuery({
     queryKey: ['catalog', 'products', search],
     queryFn: async () =>
-      (await browserClient.get<Page<Product>>('/catalog/products', { params: { search, pageSize: 12 } })).data,
+      (await browserClient.get<Page<Product>>('/catalog/products', { params: { search, pageSize: 50 } })).data,
   });
 
 export const useCreateSale = () => {

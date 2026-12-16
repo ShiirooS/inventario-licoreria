@@ -6,14 +6,15 @@ import { formatMoney } from '@licoreria/core/format/format';
 import type { CartLine, CartTotals } from '@licoreria/core/stores/cart-store';
 import { useCart } from '@licoreria/hooks/adapters/use-cart';
 import { useCreateSale, useProductSearch } from '@licoreria/hooks/sales/use-sales';
+import { CartList } from '@licoreria/ui-compounds/cart-list';
 import { Card } from '@licoreria/ui-compounds/card';
-import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
 import { Page } from '@licoreria/ui-compounds/page';
 import { ProductGrid } from '@licoreria/ui-compounds/product-grid';
 import { SearchBar } from '@licoreria/ui-compounds/search-bar';
-import { PrimaryButton, RowDangerButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
+import { FilterChip, PrimaryButton, RowDangerButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
 import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
+import { ProductImage } from '@licoreria/ui-primitives/product-image';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 
 interface SalesContextValue {
@@ -22,6 +23,8 @@ interface SalesContextValue {
   setDraft: (value: string) => void;
   submitSearch: () => void;
   results: Product[];
+  category: string | null;
+  setCategory: (name: string | null) => void;
   searching: boolean;
   searchFailed: boolean;
   add: (product: Product) => void;
@@ -56,6 +59,7 @@ interface ProviderProps {
 
 const Provider = ({ t, children }: ProviderProps) => {
   const [draft, setDraft] = useState('');
+  const [category, setCategory] = useState<string | null>(null);
   const [term, setTerm] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('CASH');
   const [ageConfirmed, setAgeConfirmed] = useState(false);
@@ -95,7 +99,12 @@ const Provider = ({ t, children }: ProviderProps) => {
         t,
         draft,
         setDraft,
-        submitSearch: () => setTerm(draft.trim()),
+        submitSearch: () => {
+          setCategory(null);
+          setTerm(draft.trim());
+        },
+        category,
+        setCategory,
         results: search.data?.items ?? [],
         searching: search.isFetching,
         searchFailed: search.isError,
@@ -132,38 +141,56 @@ const Header = () => {
   );
 };
 
-const ProductPicker = () => {
-  const { t, draft, setDraft, submitSearch, results, searching, searchFailed, add } = useSales();
+const CategoryFilter = () => {
+  const { t, results, category, setCategory } = useSales();
+  const names = [...new Set(results.map((product) => product.category.name))].sort();
+  if (names.length < 2) return null;
   return (
-    <Card.Root>
-      <Card.Title>{t('products')}</Card.Title>
-      <Card.Body>
-        <SearchBar
-          label={t('search')}
-          submitLabel={t('searchSubmit')}
-          value={draft}
-          onChange={setDraft}
-          onSubmit={submitSearch}
-        />
-        {searching && <InfoMessage>{t('searching')}</InfoMessage>}
-        {searchFailed && <ErrorMessage>{t('searchFailed')}</ErrorMessage>}
-        {!searching && !searchFailed && results.length === 0 && <InfoMessage>{t('noResults')}</InfoMessage>}
-        {results.length > 0 && (
-          <ProductGrid.Root label={t('products')}>
-            {results.map((product) => (
-              <ProductGrid.Tile
-                key={product.id}
-                name={product.name}
-                detail={product.category.name}
-                price={formatMoney(product.priceCents)}
-                actionLabel={t('add')}
-                onSelect={() => add(product)}
-              />
-            ))}
-          </ProductGrid.Root>
-        )}
-      </Card.Body>
-    </Card.Root>
+    <div className="chips" role="group" aria-label={t('categories')}>
+      <FilterChip pressed={category === null} onClick={() => setCategory(null)}>
+        {t('allCategories')}
+      </FilterChip>
+      {names.map((name) => (
+        <FilterChip key={name} pressed={category === name} onClick={() => setCategory(name)}>
+          {name}
+        </FilterChip>
+      ))}
+    </div>
+  );
+};
+
+const ProductPicker = () => {
+  const { t, draft, setDraft, submitSearch, results, category, searching, searchFailed, add } = useSales();
+  const shown = results.filter((product) => category === null || product.category.name === category);
+  return (
+    <section className="product-picker" aria-label={t('products')}>
+      <SearchBar
+        label={t('search')}
+        submitLabel={t('searchSubmit')}
+        value={draft}
+        onChange={setDraft}
+        onSubmit={submitSearch}
+      />
+      <CategoryFilter />
+      {searching && results.length === 0 && <InfoMessage>{t('searching')}</InfoMessage>}
+      {searchFailed && <ErrorMessage>{t('searchFailed')}</ErrorMessage>}
+      {!searching && !searchFailed && results.length === 0 && <InfoMessage>{t('noResults')}</InfoMessage>}
+      {shown.length > 0 && (
+        <ProductGrid.Root label={t('products')}>
+          {shown.map((product) => (
+            <ProductGrid.Tile
+              key={product.id}
+              image={<ProductImage name={product.name} category={product.category.name} />}
+              name={product.name}
+              detail={product.category.name}
+              price={formatMoney(product.priceCents)}
+              actionLabel={t('add')}
+              onSelect={() => add(product)}
+            />
+          ))}
+        </ProductGrid.Root>
+      )}
+    </section>
   );
 };
 
@@ -175,34 +202,25 @@ const Cart = () => {
       <Card.Body>
         {lines.length === 0 && <InfoMessage>{t('empty')}</InfoMessage>}
         {lines.length > 0 && (
-          <DataTable.Root label={t('cart')}>
-            <DataTable.Head>
-              <DataTable.HeadCell>{t('productName')}</DataTable.HeadCell>
-              <DataTable.HeadCell>{t('quantity')}</DataTable.HeadCell>
-              <DataTable.NumberHeadCell>{t('amount')}</DataTable.NumberHeadCell>
-              <DataTable.HeadCell />
-            </DataTable.Head>
-            <DataTable.Body>
-              {lines.map(({ product, quantity }) => (
-                <DataTable.Row key={product.id}>
-                  <DataTable.Cell>{product.name}</DataTable.Cell>
-                  <DataTable.Cell>
-                    <TextField
-                      label={t('quantity')}
-                      type="number"
-                      min={0}
-                      value={quantity}
-                      onChange={(event) => setQuantity(product.id, Number(event.target.value))}
-                    />
-                  </DataTable.Cell>
-                  <DataTable.NumberCell>{formatMoney(product.priceCents * quantity)}</DataTable.NumberCell>
-                  <DataTable.Cell>
-                    <RowDangerButton onClick={() => setQuantity(product.id, 0)}>{t('remove')}</RowDangerButton>
-                  </DataTable.Cell>
-                </DataTable.Row>
-              ))}
-            </DataTable.Body>
-          </DataTable.Root>
+          <CartList.Root label={t('cart')}>
+            {lines.map(({ product, quantity }) => (
+              <CartList.Line
+                key={product.id}
+                image={<ProductImage name={product.name} category={product.category.name} />}
+                name={product.name}
+                amount={formatMoney(product.priceCents * quantity)}
+              >
+                <TextField
+                  label={t('quantity')}
+                  type="number"
+                  min={0}
+                  value={quantity}
+                  onChange={(event) => setQuantity(product.id, Number(event.target.value))}
+                />
+                <RowDangerButton onClick={() => setQuantity(product.id, 0)}>{t('remove')}</RowDangerButton>
+              </CartList.Line>
+            ))}
+          </CartList.Root>
         )}
         <dl>
           <dt>{t('subtotal')}</dt>

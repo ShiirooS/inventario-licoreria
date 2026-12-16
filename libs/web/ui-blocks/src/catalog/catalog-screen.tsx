@@ -18,6 +18,8 @@ import { NeutralBadge } from '@licoreria/ui-primitives/badges';
 import { DataTable } from '@licoreria/ui-compounds/data-table';
 import { Form } from '@licoreria/ui-compounds/form';
 import { PrimaryButton, RowButton, RowDangerButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
+import { PictureLabel } from '@licoreria/ui-primitives/media';
+import { ProductImage } from '@licoreria/ui-primitives/product-image';
 import { SelectField, TextField } from '@licoreria/ui-primitives/fields';
 import { ErrorMessage, InfoMessage } from '@licoreria/ui-primitives/messages';
 import { Paging } from '../paging/paging';
@@ -295,7 +297,11 @@ const Table = () => {
         <DataTable.Body>
           {items.map((product) => (
             <DataTable.Row key={product.id}>
-              <DataTable.Cell label={t('colName')}>{product.name}</DataTable.Cell>
+              <DataTable.Cell label={t('colName')}>
+                <PictureLabel picture={<ProductImage name={product.name} category={product.category.name} />}>
+                  {product.name}
+                </PictureLabel>
+              </DataTable.Cell>
               <DataTable.CodeCell label={t('colBarcode')}>{product.barcode}</DataTable.CodeCell>
               <DataTable.Cell label={t('colCategory')}>
                 <NeutralBadge>{product.category.name}</NeutralBadge>
@@ -337,10 +343,12 @@ const NumberFields = ({ fields }: { fields: readonly NumberField[] }) => {
 
 const Preview = () => {
   const { t, draft, categories } = useCatalogScreen();
+  const category = categories.find(({ id }) => id === draft.categoryId)?.name;
   return (
     <ProductPreview
+      image={<ProductImage name={draft.name.trim()} category={category ?? ''} />}
       name={draft.name.trim() || t('previewName')}
-      category={categories.find(({ id }) => id === draft.categoryId)?.name ?? t('previewCategory')}
+      category={category ?? t('previewCategory')}
       detail={`${draft.volumeMl || 0} ml · ${draft.abv || 0} %`}
       price={formatMoney(parseMoney(draft.price) ?? 0)}
     />

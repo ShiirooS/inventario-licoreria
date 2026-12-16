@@ -1,6 +1,7 @@
-import { Icon } from '@licoreria/ui-primitives/icon';
+import type { ReactNode } from 'react';
 
 interface ProductPreviewProps {
+  image: ReactNode;
   name: string;
   category: string;
   detail: string;
@@ -8,11 +9,9 @@ interface ProductPreviewProps {
 }
 
 /** Live picture of the product being written. Decorative: the form already says the same. */
-export const ProductPreview = ({ name, category, detail, price }: ProductPreviewProps) => (
+export const ProductPreview = ({ image, name, category, detail, price }: ProductPreviewProps) => (
   <div className="product-preview" aria-hidden="true">
-    <span className="preview-mark">
-      <Icon name="bottle" />
-    </span>
+    <span className="preview-mark">{image}</span>
     <span className="preview-category">{category}</span>
     <strong className="preview-name">{name}</strong>
     <span className="preview-detail">{detail}</span>
