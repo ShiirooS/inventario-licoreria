@@ -1,0 +1,261 @@
+import { createContext, useContext, useState, type ReactNode } from 'react';
+import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query';
+import type { ApiFailure } from '@licoreria/core/http/api-failure';
+import { formatDateTime, formatDay } from '@licoreria/core/format/format';
+import type { Translate } from '@licoreria/core/i18n/translate';
+import { STOCK_UNITS, type CreateAdjustmentRequest, type StockItem, type StockMovement, type StockUnit } from '@licoreria/contracts/inventory';
+import { useMovements, useCreateAdjustment, useStock } from '@licoreria/hooks/inventory/use-inventory';
+import { useSession } from '@licoreria/hooks/session/use-session';
+import { Card } from '@licoreria/ui-compounds/card';
+import { DataTable } from '@licoreria/ui-compounds/data-table';
+import { Form } from '@licoreria/ui-compounds/form';
+import { Page } from '@licoreria/ui-compounds/page';
+import { SuccessBadge, WarningBadge } from '@licoreria/ui-primitives/badges';
+import { PrimaryButton, SecondaryButton } from '@licoreria/ui-primitives/buttons';
+import { CheckboxField, SelectField, TextField } from '@licoreria/ui-primitives/fields';
+import { ErrorMessage, InfoMessage, SuccessMessage } from '@licoreria/ui-primitives/messages';
+
+type AdjustmentType = CreateAdjustmentRequest['type'];
+const ADJUSTMENT_TYPES: readonly AdjustmentType[] = ['WASTE', 'ADJUSTMENT'];
+
+interface InventoryContextValue {
+  t: Translate;
+  lowOnly: boolean;
+  setLowOnly: (value: boolean) => void;
+  stock: UseQueryResult<StockItem[], ApiFailure>;
+  selected: StockItem | null;
+  select: (productId: string) => void;
+  canAdjust: boolean;
+  movements: UseQueryResult<StockMovement[], ApiFailure>;
+  saveAdjustment: UseMutationResult<StockItem, ApiFailure, CreateAdjustmentRequest>;
+}
+
+const InventoryContext = createContext<InventoryContextValue | null>(null);
+
+const useInventoryScreen = (): InventoryContextValue => {
+  const value = useContext(InventoryContext);
+  if (!value) throw new Error('InventoryScreen pieces must be inside InventoryScreen.Provider');
+  return value;
+};
+
+interface ProviderProps {
+  t: Translate;
+  children: ReactNode;
+}
+
+const Provider = ({ t, children }: ProviderProps) => {
+  const [lowOnly, setLowOnly] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const session = useSession();
+  const stock = useStock(lowOnly);
+  const selected = stock.data?.find((item) => item.productId === selectedId) ?? null;
+  const movements = useMovements(selected?.productId ?? null);
+  const saveAdjustment = useCreateAdjustment();
+  const role = session.data?.role;
+  const canAdjust = role === 'ADMIN' || role === 'WAREHOUSE';
+
+  return (
+    <InventoryContext.Provider
+      value={{
+        t,
+        lowOnly,
+        setLowOnly,
+        stock,
+        selected: canAdjust ? selected : null,
+        select: setSelectedId,
+        canAdjust,
+        movements,
+        saveAdjustment,
+      }}
+    >
+      {children}
+    </InventoryContext.Provider>
+  );
+};
+
+const Root = ({ children }: { children: ReactNode }) => <Page.Root>{children}</Page.Root>;
+
+const Header = () => {
+  const { t } = useInventoryScreen();
+  return (
+    <Page.Header>
+      <Page.Title>{t('title')}</Page.Title>
+    </Page.Header>
+  );
+};
+
+const LowStockFilter = () => {
+  const { t, lowOnly, setLowOnly } = useInventoryScreen();
+  return (
+    <CheckboxField
+      label={t('lowOnly')}
+      checked={lowOnly}
+      onChange={(event) => setLowOnly(event.target.checked)}
+    />
+  );
+};
+
+const StockRow = ({ item }: { item: StockItem }) => {
+  const { t, canAdjust, select } = useInventoryScreen();
+  return (
+    <DataTable.Row>
+      <DataTable.Cell>{item.productName}</DataTable.Cell>
+      <DataTable.NumberCell>{item.stock}</DataTable.NumberCell>
+      <DataTable.NumberCell>{item.minStock}</DataTable.NumberCell>
+      <DataTable.Cell>{formatDay(item.nextExpiry)}</DataTable.Cell>
+      <DataTable.Cell>
+        {item.low ? <WarningBadge>{t('lowStock')}</WarningBadge> : <SuccessBadge>{t('inStock')}</SuccessBadge>}
+      </DataTable.Cell>
+      {canAdjust && (
+        <DataTable.Cell>
+          <SecondaryButton onClick={() => select(item.productId)}>{t('select')}</SecondaryButton>
+        </DataTable.Cell>
+      )}
+    </DataTable.Row>
+  );
+};
+
+const StockTable = () => {
+  const { t, stock, canAdjust } = useInventoryScreen();
+  if (stock.isPending) return <InfoMessage>{t('loading')}</InfoMessage>;
+  if (stock.isError) return <ErrorMessage>{t('loadError')}</ErrorMessage>;
+  if (stock.data.length === 0) return <InfoMessage>{t('empty')}</InfoMessage>;
+  return (
+    <DataTable.Root label={t('title')}>
+      <DataTable.Head>
+        <DataTable.HeadCell>{t('product')}</DataTable.HeadCell>
+        <DataTable.NumberHeadCell>{t('stock')}</DataTable.NumberHeadCell>
+        <DataTable.NumberHeadCell>{t('minimum')}</DataTable.NumberHeadCell>
+        <DataTable.HeadCell>{t('nextExpiry')}</DataTable.HeadCell>
+        <DataTable.HeadCell>{t('status')}</DataTable.HeadCell>
+        {canAdjust && <DataTable.HeadCell />}
+      </DataTable.Head>
+      <DataTable.Body>
+        {stock.data.map((item) => (
+          <StockRow key={item.productId} item={item} />
+        ))}
+      </DataTable.Body>
+    </DataTable.Root>
+  );
+};
+
+const AdjustmentResult = () => {
+  const { t, saveAdjustment } = useInventoryScreen();
+  if (saveAdjustment.isError) return <ErrorMessage>{saveAdjustment.error.message || t('adjustmentFailed')}</ErrorMessage>;
+  if (saveAdjustment.isSuccess) return <SuccessMessage>{t('adjustmentSaved')}</SuccessMessage>;
+  return null;
+};
+
+const AdjustmentForm = () => {
+  const { t, selected, canAdjust, saveAdjustment } = useInventoryScreen();
+  const [type, setType] = useState<AdjustmentType>('WASTE');
+  const [unit, setUnit] = useState<StockUnit>('UNIT');
+  const [quantity, setQuantity] = useState('');
+  const [reason, setReason] = useState('');
+  if (!canAdjust || !selected) return null;
+
+  const submit = () =>
+    saveAdjustment.mutate({
+      productId: selected.productId,
+      type,
+      quantity: Number(quantity),
+      unit,
+      reason: reason.trim(),
+    });
+
+  return (
+    <Card.Root>
+      <Card.Title>{`${t('adjustmentTitle')} · ${selected.productName}`}</Card.Title>
+      <Card.Body>
+        <Form.Root label={t('adjustmentTitle')} onSubmit={submit}>
+          <Form.Fields>
+            <SelectField label={t('adjustmentType')} value={type} onChange={(event) => setType(event.target.value as AdjustmentType)}>
+              {ADJUSTMENT_TYPES.map((option) => (
+                <option key={option} value={option}>
+                  {t(`type.${option}`)}
+                </option>
+              ))}
+            </SelectField>
+            <TextField
+              label={t('adjustmentQuantity')}
+              type="number"
+              step={1}
+              required
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+            />
+            <SelectField label={t('unit')} value={unit} onChange={(event) => setUnit(event.target.value as StockUnit)}>
+              {STOCK_UNITS.map((option) => (
+                <option key={option} value={option}>
+                  {t(`unit.${option}`)}
+                </option>
+              ))}
+            </SelectField>
+            <TextField label={t('reason')} required value={reason} onChange={(event) => setReason(event.target.value)} />
+          </Form.Fields>
+          <AdjustmentResult />
+          <Form.Actions>
+            <PrimaryButton type="submit" disabled={saveAdjustment.isPending}>
+              {t(saveAdjustment.isPending ? 'submittingAdjustment' : 'submitAdjustment')}
+            </PrimaryButton>
+          </Form.Actions>
+        </Form.Root>
+      </Card.Body>
+    </Card.Root>
+  );
+};
+
+const MovementRow = ({ movement }: { movement: StockMovement }) => {
+  const { t } = useInventoryScreen();
+  return (
+    <DataTable.Row>
+      <DataTable.Cell>{formatDateTime(movement.createdAt)}</DataTable.Cell>
+      <DataTable.Cell>{t(`type.${movement.type}`)}</DataTable.Cell>
+      <DataTable.Cell>{movement.lotCode}</DataTable.Cell>
+      <DataTable.NumberCell>{movement.quantity > 0 ? `+${movement.quantity}` : movement.quantity}</DataTable.NumberCell>
+      <DataTable.NumberCell>{movement.balanceAfter}</DataTable.NumberCell>
+      <DataTable.Cell>{movement.username}</DataTable.Cell>
+      <DataTable.Cell>{movement.reason ?? '—'}</DataTable.Cell>
+    </DataTable.Row>
+  );
+};
+
+const KardexTable = ({ movements }: { movements: StockMovement[] }) => {
+  const { t } = useInventoryScreen();
+  return (
+    <DataTable.Root label={t('kardexTitle')}>
+      <DataTable.Head>
+        <DataTable.HeadCell>{t('kardexDate')}</DataTable.HeadCell>
+        <DataTable.HeadCell>{t('kardexType')}</DataTable.HeadCell>
+        <DataTable.HeadCell>{t('lot')}</DataTable.HeadCell>
+        <DataTable.NumberHeadCell>{t('kardexQuantity')}</DataTable.NumberHeadCell>
+        <DataTable.NumberHeadCell>{t('balance')}</DataTable.NumberHeadCell>
+        <DataTable.HeadCell>{t('user')}</DataTable.HeadCell>
+        <DataTable.HeadCell>{t('kardexReason')}</DataTable.HeadCell>
+      </DataTable.Head>
+      <DataTable.Body>
+        {movements.map((movement) => (
+          <MovementRow key={movement.id} movement={movement} />
+        ))}
+      </DataTable.Body>
+    </DataTable.Root>
+  );
+};
+
+const Kardex = () => {
+  const { t, selected, canAdjust, movements } = useInventoryScreen();
+  if (!canAdjust || !selected) return null;
+  let body: ReactNode;
+  if (movements.isPending) body = <InfoMessage>{t('loading')}</InfoMessage>;
+  else if (movements.isError) body = <ErrorMessage>{t('kardexError')}</ErrorMessage>;
+  else if (movements.data.length === 0) body = <InfoMessage>{t('kardexEmpty')}</InfoMessage>;
+  else body = <KardexTable movements={movements.data} />;
+  return (
+    <Card.Root>
+      <Card.Title>{`${t('kardexTitle')} · ${selected.productName}`}</Card.Title>
+      <Card.Body>{body}</Card.Body>
+    </Card.Root>
+  );
+};
+
+export const InventoryScreen = { Provider, Root, Header, LowStockFilter, StockTable, AdjustmentForm, Kardex };
