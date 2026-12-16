@@ -49,7 +49,7 @@ describe('cart store', () => {
   it('setQuantity changes the quantity of one line', () => {
     useCartStore.getState().add(product({}));
     useCartStore.getState().setQuantity('p1', 5);
-    expect(useCartStore.getState().lines[0].quantity).toBe(5);
+    expect(useCartStore.getState().lines[0]?.quantity).toBe(5);
   });
 
   it('clear empties the cart', () => {

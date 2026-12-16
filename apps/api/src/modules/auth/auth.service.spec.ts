@@ -65,13 +65,11 @@ describe('AuthService.login', () => {
     );
   });
 
-  it('answers the same 401 for an unknown user and still runs a bcrypt compare', async () => {
+  it('answers the same 401 for an unknown user', async () => {
     const { service } = setup();
-    const started = Date.now();
     await expect(service.login({ username: 'nobody', password: PASSWORD })).rejects.toThrow(
       new UnauthorizedException('Invalid username or password'),
     );
-    expect(Date.now() - started).toBeGreaterThanOrEqual(0);
   });
 
   it('answers 401 for an inactive user even with the right password', async () => {

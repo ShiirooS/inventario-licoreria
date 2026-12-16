@@ -66,7 +66,7 @@ describe('SalesScreen', () => {
   it('shows subtotal, ITBMS and total of the cart', () => {
     fillCart({ abv: 0, priceCents: 1000, taxRate: 7 }, 2);
     renderSales();
-    expect(screen.getByText(formatMoney(2000))).toBeInTheDocument();
+    expect(screen.getAllByText(formatMoney(2000))).toHaveLength(2);
     expect(screen.getByText(formatMoney(140))).toBeInTheDocument();
     expect(screen.getByText(formatMoney(2140))).toBeInTheDocument();
   });

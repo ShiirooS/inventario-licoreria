@@ -5,8 +5,11 @@ const failure = (status: number, message: unknown) =>
   new AxiosError('x', undefined, undefined, undefined, { status, data: { message } } as AxiosResponse);
 
 describe('toApiFailure', () => {
-  it('keeps status and message from the API', () => {
-    expect(toApiFailure(failure(409, 'Insufficient stock'))).toMatchObject({ status: 409, message: 'Insufficient stock' });
+  it('shows known API errors in Spanish and keeps the status', () => {
+    expect(toApiFailure(failure(409, 'Insufficient stock: 3 available, 5 requested'))).toMatchObject({
+      status: 409,
+      message: 'Stock insuficiente: hay 3 y se pidieron 5',
+    });
   });
 
   it('joins validation messages', () => {
