@@ -29,8 +29,8 @@ Cada módulo se puede apagar con un feature flag sin afectar al resto.
 
 ## Tecnología
 
-- **API:** NestJS 11, Prisma 6, PostgreSQL 16, Redis 7, JWT con refresh token rotativo.
-- **Web:** Next.js 15 (App Router), React 19, TanStack Query, Zustand. El navegador solo habla con el proxy `/api` de Next; la sesión va en cookies `httpOnly`.
+- **BACKEND:** NestJS 11, Prisma 6, PostgreSQL 16, Redis 7, JWT con refresh token rotativo.
+- **FRONTEND:** Next.js 15 (App Router), React 19, TanStack Query, Zustand. El navegador solo habla con el proxy `/api` de Next; la sesión va en cookies `httpOnly`.
 - **Monorepo:** Nx 22, contratos de tipos compartidos entre front y back.
 - **Calidad:** Jest y React Testing Library, pruebas e2e contra PostgreSQL y Redis reales, ESLint con reglas de capas.
 - **Entrega:** Docker Compose y GitHub Actions. Feature flags con GrowthBook (opcional) o `FLAGS_OFF`.
