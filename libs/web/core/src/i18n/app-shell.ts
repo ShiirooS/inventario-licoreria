@@ -1,5 +1,5 @@
 export const appShellMessages = {
-  brand: "Dike Rosemary's Wine Store",
+  brand: "Rosemary's Wine Store",
   'nav.catalog': 'Catálogo',
   'nav.inventory': 'Inventario',
   'nav.purchases': 'Compras',

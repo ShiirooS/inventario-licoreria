@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { AppProviders } from '@licoreria/features/providers/app-providers';
 import './globals.css';
 
-export const metadata: Metadata = { title: "Dike Rosemary's Wine Store" };
+export const metadata: Metadata = { title: "Rosemary's Wine Store" };
 
 const RootLayout = ({ children }: { children: ReactNode }) => (
   <html lang="es">
